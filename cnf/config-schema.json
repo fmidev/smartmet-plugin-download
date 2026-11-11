@@ -1,0 +1,285 @@
+{
+  "schema": "smartmet-config-schema/1",
+  "module": "plugins.download",
+  "package": "smartmet-plugin-download",
+  "format": "libconfig",
+  "doc": "Download plugin: querydata and grid data as GRIB1, GRIB2, NetCDF or querydata (/download and OGC API - Coverages).",
+  "defs": {
+    "openapi": {
+      "type": "group",
+      "doc": "OpenAPI definitions and their documentation pages (spine OpenAPI settings).",
+      "settings": {
+        "enabled": {
+          "type": "bool",
+          "default": true
+        },
+        "ui": {
+          "type": "bool",
+          "default": true,
+          "doc": "Serve the documentation page .../api/docs."
+        },
+        "expand_collections": {
+          "type": "bool",
+          "default": true,
+          "doc": "Per-collection paths with exact enumerations."
+        },
+        "max_enum": {
+          "type": "int",
+          "default": 1000,
+          "min": 0,
+          "rangeLevel": "error",
+          "doc": "Larger value sets are not enumerated."
+        },
+        "swagger_ui_dir": {
+          "type": "string",
+          "default": "/usr/share/smartmet/swagger-ui",
+          "doc": "Directory of the Swagger UI files."
+        },
+        "map_tiles": {
+          "type": "string",
+          "default": "",
+          "doc": "Web Mercator tile URL template ({z}/{x}/{y}) of the location maps: a path or an http(s) URL. Empty for no background."
+        },
+        "map_tile_size": {
+          "type": "int",
+          "default": 256,
+          "min": 64,
+          "max": 4096,
+          "rangeLevel": "error"
+        },
+        "map_attribution": {
+          "type": "string",
+          "default": ""
+        },
+        "contact": {
+          "type": "group",
+          "doc": "OpenAPI contact object.",
+          "settings": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            }
+          }
+        },
+        "license": {
+          "type": "group",
+          "doc": "OpenAPI license object.",
+          "settings": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "producer": {
+      "type": "group",
+      "doc": "Settings of an enabled producer. They are inherited by the producers enabled after it (except grib, gridDefaultLevels and multiFile). Errors are reported and the setting is skipped.",
+      "settings": {
+        "disabledReqParameters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "doc": "Request parameters not allowed."
+        },
+        "disabledDataParameters": {
+          "type": "array",
+          "items": {
+            "type": "int"
+          },
+          "doc": "Newbase parameter numbers not allowed."
+        },
+        "gridDefaultLevels": {
+          "type": "array",
+          "items": {
+            "type": "int"
+          },
+          "doc": "Default levels of grid data."
+        },
+        "grib": {
+          "type": "group",
+          "doc": "GRIB keys and values set to the output; the values are read as long integers (write 5L).",
+          "map": {
+            "node": {
+              "type": "int64"
+            }
+          }
+        },
+        "verticalInterpolation": {
+          "type": "bool",
+          "doc": "Allow vertical interpolation."
+        },
+        "datum": {
+          "type": "string",
+          "enum": [
+            "None",
+            "FMI",
+            "EPSG",
+            "WGS84",
+            "HPNoScale",
+            "HPNS",
+            "HPDefaultScale",
+            "HPDS",
+            "HPPreserveEWScale",
+            "HPPEWS"
+          ],
+          "doc": "Datum shift; an empty value means None."
+        },
+        "multiFile": {
+          "type": "bool",
+          "default": false,
+          "doc": "Data of the producer is in several files."
+        }
+      }
+    }
+  },
+  "root": {
+    "type": "group",
+    "settings": {
+      "gribconfig": {
+        "type": "string",
+        "default": "",
+        "format": "path",
+        "pathBase": "file-dir",
+        "doc": "JSON file of the GRIB parameter mappings."
+      },
+      "netcdfconfig": {
+        "type": "string",
+        "default": "",
+        "format": "path",
+        "pathBase": "file-dir",
+        "doc": "JSON file of the NetCDF parameter mappings."
+      },
+      "tempdirectory": {
+        "type": "string",
+        "default": "/var/tmp",
+        "doc": "Directory of the temporary NetCDF files."
+      },
+      "grib2": {
+        "type": "group",
+        "settings": {
+          "tablesversion": {
+            "type": "group",
+            "doc": "GRIB2 tables versions; min and max must be given together and the default must be within them.",
+            "settings": {
+              "default": {
+                "type": "int",
+                "default": 0,
+                "min": 0
+              },
+              "min": {
+                "type": "int",
+                "default": 0,
+                "min": 0
+              },
+              "max": {
+                "type": "int",
+                "default": 0,
+                "min": 0
+              }
+            }
+          }
+        }
+      },
+      "packing": {
+        "type": "group",
+        "settings": {
+          "warning": {
+            "type": "string",
+            "default": "Selected packing type is not enabled in this server."
+          },
+          "error": {
+            "type": "string",
+            "default": "Selected packing type is disabled in this server."
+          },
+          "enabled": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "doc": "Allowed packing types; others give the warning."
+          },
+          "disabled": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "doc": "Refused packing types."
+          }
+        }
+      },
+      "maxrequestdatavalues": {
+        "type": "int64",
+        "default": 1073741824,
+        "min": 0,
+        "doc": "Maximum number of data values in a request; read as a long integer, write e.g. 1000000L."
+      },
+      "logrequestdatavalues": {
+        "type": "int64",
+        "default": 0,
+        "min": 0,
+        "doc": "Log requests with more data values than this; 0 disables. Read as a long integer."
+      },
+      "LegacyMode": {
+        "type": "bool",
+        "defaultDoc": "newbase legacy mode",
+        "doc": "Legacy (non-WGS84) projections, for tests."
+      },
+      "defaultsource": {
+        "type": "string",
+        "default": "",
+        "doc": "Default data source: querydata or grid."
+      },
+      "defaultproducer": {
+        "type": "string",
+        "defaultDoc": "the first enabled producer"
+      },
+      "verticalinterpolation": {
+        "type": "bool",
+        "default": false,
+        "doc": "Default of the producers' verticalInterpolation."
+      },
+      "producers": {
+        "type": "group",
+        "settings": {
+          "enabled": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "defaultDoc": "all querydata and grid producers",
+            "doc": "Producers available for download."
+          }
+        },
+        "map": {
+          "node": {
+            "$ref": "producer"
+          }
+        },
+        "doc": "Producer settings by name; only the groups of enabled producers are read."
+      },
+      "environment": {
+        "type": "group",
+        "doc": "Environment variables set at startup.",
+        "map": {
+          "node": {
+            "type": "string"
+          }
+        }
+      },
+      "openapi": {
+        "$ref": "openapi"
+      }
+    }
+  }
+}

@@ -108,6 +108,9 @@ rm -rf $RPM_BUILD_ROOT
 %files
 %defattr(0775,root,root,0775)
 %{_datadir}/smartmet/plugins/download.so
+%defattr(0644,root,root,0755)
+%dir %{_datadir}/smartmet/config-schema
+%{_datadir}/smartmet/config-schema/plugins.download.json
 
 %changelog
 * Thu Nov 19 2026 Andris Pavēnis <andris.pavenis@fmi.fi> - 26.11.19-1.fmi
@@ -116,6 +119,10 @@ rm -rf $RPM_BUILD_ROOT
 
 * Fri Nov 13 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.13-1.fmi
 - Include cleanup: files include what they use, unnecessary includes removed. No functional changes
+
+* Wed Nov 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.11-2.fmi
+- Added a schema of the plugin's configuration settings, installed as
+  config-schema/plugins.download.json
 
 * Wed Nov 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.11-1.fmi
 - Fixed typos in messages and comments
