@@ -2701,10 +2701,13 @@ void NetCdfStreamer::storeParamValues()
       edges.push_back(1);  // Level dimension, edge length 1
     }
 
-    offsets.push_back(y0);
+    // The values have already been cropped: x0 and y0 are their offsets in the source
+    // grid, the output grid starts from zero
+
+    offsets.push_back(0);
     edges.push_back(nY);  // Y dimension, edge length nY
 
-    offsets.push_back(x0);
+    offsets.push_back(0);
     edges.push_back(nX);  // X dimension, edge length nX
 
     itsVarIterator->putVar(offsets, edges, values.get());

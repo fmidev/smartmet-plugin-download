@@ -1,0 +1,8 @@
+data:
+
+ time = 0, 90, 180, 270 ;
+
+air_temperature_4 grid 1 mean 283.43
+air_temperature_4 grid 2 mean 283.99
+air_temperature_4 grid 3 mean 284.77
+air_temperature_4 grid 4 mean 285.57
