@@ -1,0 +1,21 @@
+#!/bin/bash
+#
+# Value dumper for netcdf: the coordinate values followed by the mean of each
+# horizontal grid of the data variables, in the order they are stored
+
+if [ \( $# -ne 1 \) -o \( ! -s $1 \) ]; then
+  echo $0: args: file expected
+  exit 1
+fi
+
+# The time and level coordinates, not the horizontal ones
+ncdump -c $1 | sed -n '/^data:/,$p' | awk 'BEGIN { RS = ""; ORS = "\n\n" } !/^ (x|y|lat|lon) =/' | grep -v '^}$'
+
+for var in $(ncdump -h $1 | awk '/^\t(float|double|short|int) [a-z_0-9]+\(.*, y, x\)/ { sub(/\(.*/, "", $2); print $2 }' | grep -v -e '^lat$' -e '^lon$'); do
+  ny=$(ncdump -h $1 | awk '/^\ty = / { print $3 }')
+  nx=$(ncdump -h $1 | awk '/^\tx = / { print $3 }')
+  ncdump -v $var $1 | sed -n "/^ $var =/,\$p" | tr -d ';}' | tr ',' '\n' | grep -v "$var =" |
+    awk -v n=$((nx * ny)) -v var=$var '
+      NF == 1 { if ($1 != "_") { sum += $1; cnt++ } k++
+                if (k == n) { printf "%s grid %d mean %.2f\n", var, ++g, (cnt > 0 ? sum / cnt : 0); k = 0; sum = 0; cnt = 0 } }'
+done

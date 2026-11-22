@@ -1164,7 +1164,11 @@ void NetCdfStreamer::addLevelDimension()
     float levels[itsDataLevels.size()];
     int i = 0;
 
-    for (auto level = itsDataLevels.begin(); (level != itsDataLevels.end()); level++, i++)
+    // The levels must be in the order the data is stored in, which is the order of the
+    // source data: for example pressure levels are usually in descending order
+
+    for (auto level = itsSortedDataLevels.begin(); (level != itsSortedDataLevels.end());
+         level++, i++)
     {
       levels[i] = (float)*level;
     }

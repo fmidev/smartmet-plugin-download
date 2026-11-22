@@ -1,0 +1,10 @@
+data:
+
+ time = 0, 3 ;
+
+ pressure = 850, 500 ;
+
+air_temperature_4 grid 1 mean 277.82
+air_temperature_4 grid 2 mean 256.02
+air_temperature_4 grid 3 mean 277.63
+air_temperature_4 grid 4 mean 256.06
