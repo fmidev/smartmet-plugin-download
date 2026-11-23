@@ -402,39 +402,61 @@ void parseSubset(const string &subset,
  *
  *        OGC syntax: scale-size=Lon(nx),Lat(ny)
  *        Maps to download gridsize=nx,ny
+ *
+ *        The axes may be given in either order; values without an
+ *        axis name are taken as nx,ny.
  */
 // ----------------------------------------------------------------------
 
 string parseScaleSize(const string &scaleSize)
 {
   // Extract numeric values from Lon(nx),Lat(ny) or just nx,ny
-  string result;
-  string s = scaleSize;
-
-  // Try to parse Axis(value) format
   vector<string> parts;
-  boost::split(parts, s, boost::is_any_of(","));
+  boost::split(parts, scaleSize, boost::is_any_of(","));
 
-  for (const auto &part : parts)
+  // The values by axis, x first
+  vector<string> values(std::max<size_t>(parts.size(), 2));
+  vector<bool> given(values.size(), false);
+
+  for (size_t i = 0; i < parts.size(); i++)
   {
-    string trimmed = part;
+    string trimmed = parts[i];
     boost::trim(trimmed);
 
     auto parenOpen = trimmed.find('(');
     auto parenClose = trimmed.rfind(')');
 
-    string val;
-    if (parenOpen != string::npos && parenClose != string::npos)
+    size_t axis = i;
+    string val = trimmed;
+
+    if (parenOpen != string::npos && parenClose != string::npos && parenClose > parenOpen)
+    {
+      string axisName = Fmi::ascii_tolower_copy(trimmed.substr(0, parenOpen));
+      boost::trim(axisName);
+
+      if (axisName == "lon" || axisName == "long" || axisName == "x" || axisName == "e")
+        axis = 0;
+      else if (axisName == "lat" || axisName == "y" || axisName == "n")
+        axis = 1;
+      else
+        throw Fmi::Exception(BCP, "Unsupported scale axis: " + trimmed);
+
       val = trimmed.substr(parenOpen + 1, parenClose - parenOpen - 1);
-    else
-      val = trimmed;
+    }
+
+    if (given[axis])
+      throw Fmi::Exception(BCP, "Scale axis given more than once: " + scaleSize);
 
     boost::trim(val);
-
-    if (!result.empty())
-      result += ",";
-    result += val;
+    values[axis] = val;
+    given[axis] = true;
   }
+
+  // Axes not given are left out, the missing value is reported when the values are parsed
+  string result;
+  for (size_t i = 0; i < values.size(); i++)
+    if (given[i])
+      result += (result.empty() ? "" : ",") + values[i];
 
   return result;
 }
