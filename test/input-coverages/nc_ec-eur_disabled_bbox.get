@@ -1,0 +1,1 @@
+GET	/coverages/collections/ecmwf_eurooppa_pinta/coverage?properties=Temperature&starttime=data&timesteps=1&bbox=10,50,20,60 HTTP/1.0

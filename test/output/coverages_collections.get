@@ -164,8 +164,7 @@ Content-Type: application/json
         "application/x-grib2",
         "application/x-grib",
         "application/netcdf",
-        "image/tiff",
-        "application/x-fmi-querydata"
+        "image/tiff"
       ],
       "title" : "ecmwf_eurooppa_pinta"
     },

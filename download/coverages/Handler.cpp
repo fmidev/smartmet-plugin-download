@@ -782,6 +782,32 @@ Spine::HTTP::Request translateRequest(const Spine::HTTP::Request &theRequest,
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Ignore the request options disabled for the producer
+ *
+ *        As in the download API, a disabled option (by its download name,
+ *        e.g. gridsize for scale-size) gets its default value. The collection,
+ *        data source and fields are not options of the producer. Disabling
+ *        format means querydata output is not available, as the collection
+ *        description and the API definition say.
+ */
+// ----------------------------------------------------------------------
+
+void removeDisabledParameters(Spine::HTTP::Request &dlReq, const Producer &producer)
+{
+  for (const auto &name : producer.disabledReqParams)
+  {
+    if (name == "producer" || name == "source" || name == "param")
+      continue;
+
+    if (name != "format")
+      dlReq.removeParameter(name);
+    else if (Fmi::ascii_toupper_copy(Spine::optional_string(dlReq.getParameter(name), "")) == "QD")
+      throw Fmi::Exception(BCP, "Querydata output is not available for the collection");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Get the MIME type for a download format
  */
 // ----------------------------------------------------------------------
@@ -1033,8 +1059,8 @@ void parsePacking(const Spine::HTTP::Request &req, ReqParams &reqParams, const C
  * \brief Fill ReqParams from a translated download-style request
  *
  *        This mirrors the getRequestParams() logic in download/Handler.cpp
- *        but simplified for OGC API use: no per-producer disabled
- *        parameters, simplified format validation, etc.
+ *        but simplified for OGC API use: the per-producer disabled
+ *        parameters are already removed, simplified format validation, etc.
  */
 // ----------------------------------------------------------------------
 
@@ -2327,6 +2353,13 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
       unknownCollection(collectionId, theResponse);
       return;
     }
+
+    // The options disabled for the querydata producer are ignored
+    const auto &producers = itsConfig->getProducers();
+    const auto pos = producers.find(collectionId);
+    if (pos != producers.end() &&
+        Spine::optional_string(dlReq.getParameter("source"), "querydata") == "querydata")
+      removeDisabledParameters(dlReq, pos->second);
 
     // Fill ReqParams from the translated request
     ReqParams reqParams;
