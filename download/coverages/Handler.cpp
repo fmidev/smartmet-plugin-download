@@ -1163,6 +1163,21 @@ void notFound(const Spine::HTTP::Request &theRequest, Spine::HTTP::Response &the
                      "Not Found",
                      "Unknown resource: " + theRequest.getResource());
 }
+
+void unknownCollection(const std::string &collectionId, Spine::HTTP::Response &theResponse)
+{
+  setProblemResponse(theResponse,
+                     Spine::HTTP::Status::not_found,
+                     "Not Found",
+                     "Unknown collection: " + collectionId);
+}
+
+// Querydata producers are available only if enabled in the configuration
+bool enabledProducer(const Config &config, const std::string &collectionId)
+{
+  const auto &producers = config.getProducers();
+  return (producers.find(collectionId) != producers.end());
+}
 }  // namespace
 
 void CoveragesHandler::requestHandler(const Spine::Reactor& /* theReactor */,
@@ -1654,7 +1669,7 @@ Json::Value CoveragesHandler::extent(const std::string& collectionId) const
 {
   try
   {
-    if (itsQEngine != nullptr)
+    if (itsQEngine != nullptr && enabledProducer(*itsConfig, collectionId))
     {
       const auto metadata = querydataMetadata(*itsQEngine, collectionId);
       if (metadata)
@@ -1712,12 +1727,18 @@ void CoveragesHandler::handleCollection(const Spine::HTTP::Request &theRequest,
   const auto &producers = itsConfig->getProducers();
   auto it = producers.find(collectionId);
 
-  // A collection not in the configuration is still allowed (the querydata engine may know
-  // the producer even without explicit download.conf configuration), with minimal metadata
+  // A collection not in the configuration is still allowed if the grid engine knows the
+  // producer, with minimal metadata
   const Producer *producer = (it == producers.end() ? nullptr : &it->second);
+  const auto ext = extent(collectionId);
 
-  setJsonResponse(theResponse,
-                  collectionDescription(base, collectionId, producer, extent(collectionId)));
+  if (producer == nullptr && !ext.isObject())
+  {
+    unknownCollection(collectionId, theResponse);
+    return;
+  }
+
+  setJsonResponse(theResponse, collectionDescription(base, collectionId, producer, ext));
 }
 
 // ----------------------------------------------------------------------
@@ -1741,7 +1762,7 @@ std::map<std::string, CoveragesHandler::ParameterInfo> CoveragesHandler::paramet
   std::map<std::string, ParameterInfo> ret;
   try
   {
-    if (itsQEngine != nullptr)
+    if (itsQEngine != nullptr && enabledProducer(*itsConfig, collectionId))
     {
       const auto metadata = querydataMetadata(*itsQEngine, collectionId);
       if (metadata)
@@ -1811,6 +1832,12 @@ void CoveragesHandler::handleSchema(const Spine::HTTP::Request& /* theRequest */
 {
   // The parameters of the producer, all configured parameters if the engines do not know it
   auto available = parameters(collectionId);
+
+  if (available.empty() && !enabledProducer(*itsConfig, collectionId))
+  {
+    unknownCollection(collectionId, theResponse);
+    return;
+  }
 
   const auto params = schemaParameters(itsConfig->getParamChangeTable(false),  // NetCDF
                                        itsConfig->getParamChangeTable(true));  // GRIB
@@ -2292,6 +2319,14 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
   {
     // Translate OGC parameters to download-equivalent request
     auto dlReq = translateRequest(theRequest, collectionId);
+
+    // Querydata is available only for the producers enabled in the configuration
+    if (Spine::optional_string(dlReq.getParameter("source"), "querydata") == "querydata" &&
+        !enabledProducer(*itsConfig, collectionId))
+    {
+      unknownCollection(collectionId, theResponse);
+      return;
+    }
 
     // Fill ReqParams from the translated request
     ReqParams reqParams;

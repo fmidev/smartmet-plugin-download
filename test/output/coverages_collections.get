@@ -174,108 +174,6 @@ Content-Type: application/json
       [
         "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
       ],
-      "description" : "Coverage collection for producer ecmwf_maailma_piste",
-      "extent" : 
-      {
-        "spatial" : 
-        {
-          "bbox" : 
-          [
-            [
-              -157.87,
-              -66.599999999999994,
-              178.40000000000001,
-              73.5
-            ]
-          ],
-          "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
-        },
-        "temporal" : 
-        {
-          "grid" : 
-          {
-            "cellsCount" : 43,
-            "resolution" : "PT6H"
-          },
-          "interval" : 
-          [
-            [
-              "2008-08-04T12:00:00Z",
-              "2008-08-15T00:00:00Z"
-            ]
-          ],
-          "trs" : "http://www.opengis.net/def/uom/ISO-8601/0/Gregorian",
-          "x-smartmet-origintime" : "2008-08-04T12:00:00Z"
-        },
-        "x-smartmet-grid" : 
-        {
-          "corners" : 
-          {
-            "bottomleft" : 
-            [
-              0.0,
-              0.0
-            ],
-            "bottomright" : 
-            [
-              0.0,
-              0.0
-            ],
-            "topleft" : 
-            [
-              0.0,
-              0.0
-            ],
-            "topright" : 
-            [
-              0.0,
-              0.0
-            ]
-          },
-          "height" : 0,
-          "resolution_km" : 
-          [
-            0.0,
-            0.0
-          ],
-          "width" : 0,
-          "wkt" : "nan"
-        }
-      },
-      "id" : "ecmwf_maailma_piste",
-      "links" : 
-      [
-        {
-          "href" : "/coverages/collections/ecmwf_maailma_piste",
-          "rel" : "self",
-          "type" : "application/json"
-        },
-        {
-          "href" : "/coverages/collections/ecmwf_maailma_piste/coverage",
-          "rel" : "http://www.opengis.net/def/rel/ogc/1.0/coverage",
-          "type" : "application/netcdf"
-        },
-        {
-          "href" : "/coverages/collections/ecmwf_maailma_piste/schema",
-          "rel" : "describedby",
-          "type" : "application/json"
-        }
-      ],
-      "outputFormats" : 
-      [
-        "application/x-grib2",
-        "application/x-grib",
-        "application/netcdf",
-        "image/tiff",
-        "application/x-fmi-querydata"
-      ],
-      "title" : "ecmwf_maailma_piste"
-    },
-    {
-      "crs" : 
-      [
-        "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
-      ],
       "description" : "Coverage collection for producer ecmwf_skandinavia_painepinta",
       "extent" : 
       {
@@ -504,17 +402,17 @@ Content-Type: application/json
             "bottomleft" : 
             [
               5.0000000000000009,
-              55.0
+              55.000000000000007
             ],
             "bottomright" : 
             [
-              21.805824401509508,
+              21.805824401509511,
               54.539490635535934
             ],
             "topleft" : 
             [
               1.369207647089608,
-              70.833479503767919
+              70.833479503767904
             ],
             "topright" : 
             [
@@ -526,7 +424,7 @@ Content-Type: application/json
           "resolution_km" : 
           [
             27.697593682766211,
-            60.830506009070731
+            60.830506009070717
           ],
           "width" : 40,
           "wkt" : "PROJCS[\"ETRS89-extended / LAEA Europe\",GEOGCS[\"ETRS89\",DATUM[\"European_Terrestrial_Reference_System_1989\",SPHEROID[\"GRS 1980\",6378137,298.257222101,AUTHORITY[\"EPSG\",\"7019\"]],AUTHORITY[\"EPSG\",\"6258\"]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]],AUTHORITY[\"EPSG\",\"4258\"]],PROJECTION[\"Lambert_Azimuthal_Equal_Area\"],PARAMETER[\"latitude_of_center\",52],PARAMETER[\"longitude_of_center\",10],PARAMETER[\"false_easting\",4321000],PARAMETER[\"false_northing\",3210000],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Northing\",NORTH],AXIS[\"Easting\",EAST],AUTHORITY[\"EPSG\",\"3035\"]]"

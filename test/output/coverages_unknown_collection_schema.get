@@ -1,0 +1,8 @@
+Status: 404
+Content-Type: application/problem+json
+
+{
+  "detail" : "Unknown collection: nosuch",
+  "status" : 404,
+  "title" : "Not Found"
+}
