@@ -309,6 +309,19 @@ void GribStreamer::setLatlonGeometryToGrib() const
 
     scanningDirections(iNegative, jPositive);
 
+    if ((!gridContent) && (!itsCropping.cropped) && itsReqParams.gridStepXY &&
+        (itsReqGridSizeX > 1) && (itsReqGridSizeY > 1))
+    {
+      // The last point of a stepped grid is the last stepped point, which is the last point
+      // of the unstepped grid only if the step divides the number of grid cells
+
+      const double xStep = (*(itsReqParams.gridStepXY))[0].first;
+      const double yStep = (*(itsReqParams.gridStepXY))[0].second;
+
+      trLon = trLon2 = blLon + (((itsNX - 1) * xStep) * (trLon - blLon)) / (itsReqGridSizeX - 1);
+      trLat = blLat + (((itsNY - 1) * yStep) * (trLat - blLat)) / (itsReqGridSizeY - 1);
+    }
+
     if (gridContent)
     {
       if ((blLon < 0.0) && (fabs(blLon) < 1.0) && (trLon == 0.0))
