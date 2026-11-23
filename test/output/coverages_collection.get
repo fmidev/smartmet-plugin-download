@@ -26,13 +26,13 @@ Content-Type: application/json
     {
       "grid" : 
       {
-        "cellsCount" : 295,
+        "cellsCount" : 306,
         "resolution" : "PT1H"
       },
       "interval" : 
       [
         [
-          "2013-09-17T12:00:00Z",
+          "2013-09-17T01:00:00Z",
           "2013-09-29T18:00:00Z"
         ]
       ],

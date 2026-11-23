@@ -1432,6 +1432,38 @@ Json::Value querydataExtent(const Engine::Querydata::MetaData& md)
   return extent;
 }
 
+// The metadata of a querydata producer: that of the latest file. Coverages of multifile
+// producers are read across the files, hence the times and parameters of all the files
+// are included for them.
+std::optional<Engine::Querydata::MetaData> querydataMetadata(
+    const Engine::Querydata::Engine& qEngine, const std::string& producer)
+{
+  Engine::Querydata::MetaQueryOptions options;
+  options.setProducer(producer);
+  const auto metadata = qEngine.getEngineMetadata(options);
+  if (metadata.empty())
+    return {};
+
+  auto md = metadata.back();
+  if (metadata.size() == 1 || !qEngine.getProducerConfig(producer).ismultifile)
+    return md;
+
+  std::set<Fmi::DateTime> times;
+  std::set<std::string> names;
+  for (const auto& p : md.parameters)
+    names.insert(p.name);
+
+  for (const auto& file : metadata)
+  {
+    times.insert(file.times.begin(), file.times.end());
+    for (const auto& p : file.parameters)
+      if (names.insert(p.name).second)
+        md.parameters.push_back(p);
+  }
+  md.times.assign(times.begin(), times.end());
+  return md;
+}
+
 // The longitude-latitude bounding box of grids
 struct LonLatBox
 {
@@ -1624,11 +1656,9 @@ Json::Value CoveragesHandler::extent(const std::string& collectionId) const
   {
     if (itsQEngine != nullptr)
     {
-      Engine::Querydata::MetaQueryOptions options;
-      options.setProducer(collectionId);
-      auto metadata = itsQEngine->getEngineMetadata(options);
-      if (!metadata.empty())
-        return querydataExtent(metadata.back());
+      const auto metadata = querydataMetadata(*itsQEngine, collectionId);
+      if (metadata)
+        return querydataExtent(*metadata);
     }
     if (itsGridEngine != nullptr && itsGridEngine->isEnabled())
     {
@@ -1713,12 +1743,10 @@ std::map<std::string, CoveragesHandler::ParameterInfo> CoveragesHandler::paramet
   {
     if (itsQEngine != nullptr)
     {
-      Engine::Querydata::MetaQueryOptions options;
-      options.setProducer(collectionId);
-      auto metadata = itsQEngine->getEngineMetadata(options);
-      if (!metadata.empty())
+      const auto metadata = querydataMetadata(*itsQEngine, collectionId);
+      if (metadata)
       {
-        for (const auto& p : metadata.back().parameters)
+        for (const auto& p : metadata->parameters)
           ret[boost::algorithm::to_lower_copy(p.name)] = {
               p.name, Fmi::latin1_to_utf8(p.description), ""};
         return ret;
@@ -2272,13 +2300,11 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
     // The fields are optional: all the parameters of the querydata by default
     if (!dlReq.getParameter("param") && reqParams.dataSource == QueryData)
     {
-      Engine::Querydata::MetaQueryOptions options;
-      options.setProducer(collectionId);
-      const auto metadata = itsQEngine->getEngineMetadata(options);
+      const auto metadata = querydataMetadata(*itsQEngine, collectionId);
 
       string names;
-      if (!metadata.empty())
-        for (const auto &p : metadata.back().parameters)
+      if (metadata)
+        for (const auto &p : metadata->parameters)
           names += (names.empty() ? "" : ",") + p.name;
 
       if (!names.empty())
