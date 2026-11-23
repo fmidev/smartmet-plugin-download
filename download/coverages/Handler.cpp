@@ -338,13 +338,16 @@ void setRangeParameters(Spine::HTTP::Request &dlReq,
  *          pressure(500:850)     → minlevel/maxlevel
  *          height(0:100)         → minlevel/maxlevel (height levels)
  *          time("t1":"t2")       → starttime/endtime
+ *          Lat(y1:y2),Lon(x1:x2) → bbox (collected to latRange and lonRange)
  *
  *        Quotes around time values are optional.
  */
 // ----------------------------------------------------------------------
 
 void parseSubset(const string &subset,
-                        Spine::HTTP::Request &dlReq)
+                 Spine::HTTP::Request &dlReq,
+                 vector<string> &latRange,
+                 vector<string> &lonRange)
 {
   // Split on comma for multiple axes: subset=pressure(500:850),time("2024-01-01":"2024-01-02")
   vector<string> axisDefs;
@@ -389,11 +392,34 @@ void parseSubset(const string &subset,
         dlReq.setParameter("endtime", range[0]);
       }
     }
+    else if (axisName == "lat")
+      latRange = range;
+    else if (axisName == "lon")
+      lonRange = range;
     else
     {
       throw Fmi::Exception(BCP, "Unsupported subset axis: " + axisName);
     }
   }
+}
+
+// Set the bbox of Lat and Lon subset ranges: the same area as bbox=lon1,lat1,lon2,lat2
+void setSubsetBBox(Spine::HTTP::Request &dlReq,
+                   const vector<string> &latRange,
+                   const vector<string> &lonRange)
+{
+  if (latRange.empty() && lonRange.empty())
+    return;
+
+  for (const auto &range : {latRange, lonRange})
+    if (range.size() != 2 || range[0].empty() || range[1].empty())
+      throw Fmi::Exception(BCP, "Subset axes Lat and Lon must both be given as ranges low:high");
+
+  if (dlReq.getParameter("bbox"))
+    throw Fmi::Exception(BCP, "Cannot specify bbox and subset axes Lat and Lon simultaneously");
+
+  dlReq.setParameter("bbox",
+                     lonRange[0] + "," + latRange[0] + "," + lonRange[1] + "," + latRange[1]);
 }
 
 // ----------------------------------------------------------------------
@@ -653,7 +679,7 @@ string crsToProjection(const string &crs)
  *          properties → param          (field selection)
  *          bbox       → bbox           (spatial subsetting, same format)
  *          datetime   → starttime/endtime (temporal subsetting)
- *          subset     → level/starttime/endtime (n-dimensional subsetting)
+ *          subset     → level/starttime/endtime/bbox (n-dimensional subsetting)
  *          scale-size → gridsize       (scaling)
  *          scale-factor → gridstep     (uniform scaling)
  *          crs        → projection     (CRS reprojection)
@@ -703,13 +729,16 @@ Spine::HTTP::Request translateRequest(const Spine::HTTP::Request &theRequest,
     dlReq.removeParameter("datetime");
   }
 
-  // subset → level/starttime/endtime depending on axis
+  // subset → level/starttime/endtime/bbox depending on axis
   // (the option may be repeated, one or more axes in each)
   const auto subsets = dlReq.getParameterList("subset");
   if (!subsets.empty())
   {
+    vector<string> latRange;
+    vector<string> lonRange;
     for (const auto &subset : subsets)
-      parseSubset(subset, dlReq);
+      parseSubset(subset, dlReq, latRange, lonRange);
+    setSubsetBBox(dlReq, latRange, lonRange);
     dlReq.removeParameter("subset");
   }
 

@@ -1,0 +1,8 @@
+Status: 400
+Content-Type: application/problem+json
+
+{
+  "detail" : "Subset axes Lat and Lon must both be given as ranges low:high",
+  "status" : 400,
+  "title" : "Bad Request"
+}
