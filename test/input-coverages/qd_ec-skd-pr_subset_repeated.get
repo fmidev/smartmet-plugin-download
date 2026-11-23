@@ -1,0 +1,1 @@
+GET	/coverages/collections/ecmwf_skandinavia_painepinta/coverage?properties=4&f=qd&subset=pressure(500:850)&subset=time("2008-09-09T12:00:00Z":"2008-09-10T00:00:00Z") HTTP/1.0

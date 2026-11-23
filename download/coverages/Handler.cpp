@@ -681,10 +681,12 @@ Spine::HTTP::Request translateRequest(const Spine::HTTP::Request &theRequest,
   }
 
   // subset → level/starttime/endtime depending on axis
-  auto subset = dlReq.getParameter("subset");
-  if (subset)
+  // (the option may be repeated, one or more axes in each)
+  const auto subsets = dlReq.getParameterList("subset");
+  if (!subsets.empty())
   {
-    parseSubset(*subset, dlReq);
+    for (const auto &subset : subsets)
+      parseSubset(subset, dlReq);
     dlReq.removeParameter("subset");
   }
 
