@@ -2269,6 +2269,22 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
     ReqParams reqParams;
     const auto &producer = fillReqParams(dlReq, reqParams, *itsConfig, *itsQEngine, itsGridEngine);
 
+    // The fields are optional: all the parameters of the querydata by default
+    if (!dlReq.getParameter("param") && reqParams.dataSource == QueryData)
+    {
+      Engine::Querydata::MetaQueryOptions options;
+      options.setProducer(collectionId);
+      const auto metadata = itsQEngine->getEngineMetadata(options);
+
+      string names;
+      if (!metadata.empty())
+        for (const auto &p : metadata.back().parameters)
+          names += (names.empty() ? "" : ",") + p.name;
+
+      if (!names.empty())
+        dlReq.setParameter("param", names);
+    }
+
     // Construct Query from the translated request
     auto query = Query(dlReq, itsGridEngine, reqParams.originTime, reqParams.test);
     query.checkTimeZone(itsGeoEngine->getTimeZones());

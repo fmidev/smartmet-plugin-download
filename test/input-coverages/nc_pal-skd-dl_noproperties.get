@@ -1,0 +1,1 @@
+GET	/coverages/collections/pal_skandinavia_dl/coverage?f=netcdf&starttime=20130917T1000&timesteps=1 HTTP/1.0
