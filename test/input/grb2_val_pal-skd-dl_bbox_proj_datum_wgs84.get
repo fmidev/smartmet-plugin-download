@@ -1,0 +1,1 @@
+GET	/download?param=4&producer=pal_skandinavia_dl&format=grib2&starttime=20130917T1000&timesteps=1&bbox=19.4,62,20.6,62.6&projection=latlon&gridsize=4,4&datum=wgs84 HTTP/1.0

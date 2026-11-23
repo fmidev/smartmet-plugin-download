@@ -137,8 +137,8 @@ void getHelmertTransformationParameters(DatumShift datumShift,
     OGRErr err = 0;
 
     const double GR = M_PI / 180.0;
-    const double lat0 = Area->CenterLatLon().X();
-    const double lon0 = Area->CenterLatLon().Y();
+    const double lat0 = Area->CenterLatLon().Y();
+    const double lon0 = Area->CenterLatLon().X();
 
     double R0 = SRS.GetSemiMajor(&err);
     if (err != OGRERR_NONE)
