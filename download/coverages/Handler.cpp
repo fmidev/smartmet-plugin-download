@@ -287,6 +287,18 @@ vector<string> splitSubsetRange(const string &value)
       parts.push_back(rest);
     }
   }
+  else if (boost::starts_with(value, "*:"))
+  {
+    // An open low end; the high end may contain colons
+    parts.emplace_back("*");
+    parts.push_back(value.substr(2));
+  }
+  else if (boost::ends_with(value, ":*"))
+  {
+    // An open high end; the low end may contain colons
+    parts.push_back(value.substr(0, value.size() - 2));
+    parts.emplace_back("*");
+  }
   else
   {
     const auto colons = std::count(value.begin(), value.end(), ':');
@@ -314,15 +326,16 @@ vector<string> splitSubsetRange(const string &value)
   return parts;
 }
 
-// Set the request parameters of a low:high subset range. Empty limits are not set.
+// Set the request parameters of a low:high subset range. Empty limits and the open
+// ends of the OGC subset syntax (*) are not set.
 void setRangeParameters(Spine::HTTP::Request &dlReq,
                         const vector<string> &range,
                         const string &lowName,
                         const string &highName)
 {
-  if (!range[0].empty())
+  if (!range[0].empty() && range[0] != "*")
     dlReq.setParameter(lowName, range[0]);
-  if (!range[1].empty())
+  if (!range[1].empty() && range[1] != "*")
     dlReq.setParameter(highName, range[1]);
 }
 

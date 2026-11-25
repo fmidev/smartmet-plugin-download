@@ -1,0 +1,1 @@
+GET	/coverages/collections/pal_skandinavia_dl/coverage?properties=4&f=qd&subset=time(2013-09-29T16:00:00Z:*)&timestep=60 HTTP/1.0
