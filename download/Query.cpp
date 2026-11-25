@@ -369,22 +369,16 @@ void Query::parseParameterLevelAndForecastNumberRanges(
     throw Fmi::Exception(
         BCP, "Function result parameter can't have list or range expressions: " + paramDef);
 
-  // Check duplicates/overlapping
+  // Check duplicates/overlapping; a range may also contain an earlier one
 
   for (auto it = levelRanges.cbegin(); (it != levelRanges.cend()); it++)
     for (auto it2 = next(it); (it2 != levelRanges.cend()); it2++)
-      if (
-          ((it2->first >= it->first) && (it2->first <= it->second)) ||
-          ((it2->second >= it->first) && (it2->second <= it->second))
-         )
+      if ((it2->first <= it->second) && (it->first <= it2->second))
         throw Fmi::Exception::Trace(BCP, param + ": Duplicate level or overlapping range");
 
   for (auto it = forecastNumberRanges.cbegin(); (it != forecastNumberRanges.cend()); it++)
     for (auto it2 = next(it); (it2 != forecastNumberRanges.cend()); it2++)
-      if (
-          ((it2->first >= it->first) && (it2->first <= it->second)) ||
-          ((it2->second >= it->first) && (it2->second <= it->second))
-         )
+      if ((it2->first <= it->second) && (it->first <= it2->second))
         throw Fmi::Exception::Trace(
             BCP, param + ": Duplicate forecast number or overlapping range");
 }
