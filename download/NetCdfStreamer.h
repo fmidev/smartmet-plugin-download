@@ -103,6 +103,7 @@ class NetCdfStreamer : public DataStreamer
       itsXDim, itsLatDim, itsLonDim;
   netCDF::NcVar itsTimeVar;
   std::vector<int> itsTimeValues;
+  long itsTimeAxisStep = 0;  // The time step the unit of the time axis was chosen with
 
   std::list<netCDF::NcVar>::iterator itsVarIterator;
   std::list<netCDF::NcVar> itsDataVars;

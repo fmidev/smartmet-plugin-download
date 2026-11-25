@@ -1,0 +1,1 @@
+GET	/download?producer=pal_skandinavia&format=netcdf&starttime=data&timesteps=3&timestep=30&param=Precipitation1h HTTP/1.0

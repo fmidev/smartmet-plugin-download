@@ -1,0 +1,6 @@
+#!/bin/bash
+#
+# The time axis of an aggregate parameter and its bounds
+
+ncdump -h $1 | grep 'time.*:units'
+ncdump -v time_h,time_bounds_h $1 | sed -n '/^data:/,$p' | grep -v '^}$'

@@ -562,6 +562,8 @@ void NetCdfStreamer::addTimeDimension()
                            "Invalid data timestep " + boost::lexical_cast<string>(timeStep) +
                                " for producer '" + itsReqParams.producer + "'");
 
+    itsTimeAxisStep = timeStep;
+
     auto timeIter = itsDataTimes.begin();
     Fmi::DateTime startTime = itsDataTimes.front().utc_time();
     size_t timeSize = 0;
@@ -2156,6 +2158,14 @@ NcDim NetCdfStreamer::addTimeBounds(long periodLengthInMinutes,
 
     // Determine and store time bounds
 
+    // The bounds must be in the unit of the time axis, which is minutes or hours depending on
+    // the requested time step. For the longer units (days, months, years) the offsets are still
+    // counted with the data time step, since the bounds are stored as whole numbers
+
+    long boundsTimeStep = (((itsTimeAxisStep > 0) && (itsTimeAxisStep < minutesInDay))
+                               ? itsTimeAxisStep
+                               : itsDataTimeStep);
+
     auto timeIter = itsDataTimes.begin();
     Fmi::DateTime startTime = itsDataTimes.front().utc_time();
     Fmi::DateTime vt;
@@ -2169,12 +2179,12 @@ NcDim NetCdfStreamer::addTimeBounds(long periodLengthInMinutes,
       vt = timeIter->utc_time();
 
       bounds[i] =
-          getTimeOffset(getPeriodStartTime(vt, periodLengthInMinutes), startTime, itsDataTimeStep);
+          getTimeOffset(getPeriodStartTime(vt, periodLengthInMinutes), startTime, boundsTimeStep);
       i++;
 
       // Validtime's offset
 
-      bounds[i] = getTimeOffset(vt, startTime, itsDataTimeStep);
+      bounds[i] = getTimeOffset(vt, startTime, boundsTimeStep);
       i++;
     }
 

@@ -1,0 +1,10 @@
+		time:units = "minutes since 2008-08-05 03:00:00" ;
+		time_h:units = "minutes since 2008-08-05 03:00:00" ;
+data:
+
+ time_h = 0, 30, 60 ;
+
+ time_bounds_h =
+  -60, 0,
+  0, 30,
+  0, 60 ;
