@@ -1123,6 +1123,18 @@ const Producer &fillReqParams(const Spine::HTTP::Request &req,
                                             config.getGrib2TablesVersionDefault())
              : 0);
 
+    // Check against the valid range as the /download interface does. The default range
+    // is [0-0] letting all values thru
+    auto tablesVersionRange = config.getGrib2TablesVersionRange();
+
+    if ((reqParams.grib2TablesVersion > 0) && (tablesVersionRange.second > 0) &&
+        ((reqParams.grib2TablesVersion < tablesVersionRange.first) ||
+         (reqParams.grib2TablesVersion > tablesVersionRange.second)))
+      throw Fmi::Exception(BCP,
+                           "'tablesversion' must be between " +
+                               Fmi::to_string(tablesVersionRange.first) + " and " +
+                               Fmi::to_string(tablesVersionRange.second));
+
     // Block sizes and chunk size (not typically used via OGC API)
     reqParams.gridParamBlockSize = 0;
     reqParams.gridTimeBlockSize = 0;

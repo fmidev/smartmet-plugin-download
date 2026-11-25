@@ -1,0 +1,3 @@
+GET	/coverages/collections/pal_skandinavia_dl/coverage?properties=4&f=grib2&starttime=data&origintime=20130920T1237&timesteps=1&tablesversion=99 HTTP/1.0
+X-Test-Headers: Content-Type
+
