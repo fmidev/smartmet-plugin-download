@@ -2189,13 +2189,16 @@ void DataStreamer::getBBox(const Engine::Querydata::Q& q,
       if (!(LL2Prct->Transform(1, &xc, &yc)))
         throw Fmi::Exception(BCP, "Transform failed");
 
-      double width = (*itsReqParams.gridCenterLL)[1].first;
-      double height = (*itsReqParams.gridCenterLL)[1].second;
+      // The width and height are distances from the center in kilometers (as in setCropping),
+      // the projected coordinates are meters
 
-      blX = xc - (width / 2);
-      blY = yc - (height / 2);
-      trX = xc + (width / 2);
-      trY = yc + (height / 2);
+      double width = 1000 * (*itsReqParams.gridCenterLL)[1].first;
+      double height = 1000 * (*itsReqParams.gridCenterLL)[1].second;
+
+      blX = xc - width;
+      blY = yc - height;
+      trX = xc + width;
+      trY = yc + height;
     }
     else
     {

@@ -1,0 +1,18 @@
+Driver: GTiff/GeoTIFF
+Size is 27, 27
+Coordinate System is: (WKT omitted: proj.db/GDAL version dependent)
+Data axis to CRS axis mapping: 1,2
+Origin = (180763.650329479889479,6860789.742864262312651)
+Pixel Size = (15384.615384615375660,-15384.615384615026414)
+Corner Coordinates:
+Upper Left  (  180763.650, 6860789.743) ( 20d56'56.55"E, 61d44'46.77"N)
+Lower Left  (  180763.650, 6445405.127) ( 21d35'25.44"E, 58d 2' 5.94"N)
+Upper Right (  596148.266, 6860789.743) ( 28d49'40.57"E, 61d52' 3.56"N)
+Lower Right (  596148.266, 6445405.127) ( 28d37'59.07"E, 58d 8'22.20"N)
+Center      (  388455.958, 6653097.435) ( 25d 0' 0.00"E, 60d 0' 0.00"N)
+Band 1 Block=27x27 Type=Float32, ColorInterp=Gray
+  Description = 4 20130917T100000
+  NoData Value=32700
+Band 2 Block=27x27 Type=Float32, ColorInterp=Undefined
+  Description = 4 20130917T110000
+  NoData Value=32700
