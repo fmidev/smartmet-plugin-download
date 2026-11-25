@@ -2,8 +2,8 @@ Driver: GTiff/GeoTIFF
 Size is 320, 384
 Coordinate System is: (WKT omitted: proj.db/GDAL version dependent)
 Data axis to CRS axis mapping: 1,2
-Origin = (-210001.563721516926307,7924999.348534097895026)
-Pixel Size = (4003.127443314631364,-4002.605863191548906)
+Origin = (-210001.563721649319632,7924999.348534111864865)
+Pixel Size = (4003.127443314728680,-4002.605863191546632)
 Corner Coordinates:
 Upper Left  ( -210001.564, 7924999.349) (  7d44'45.87"E, 70d24'26.47"N)
 Lower Left  ( -210001.564, 6387998.697) ( 15d15' 8.27"E, 57d 4'56.49"N)
