@@ -1012,6 +1012,10 @@ void parseOutputFormat(const Spine::HTTP::Request &req, ReqParams &reqParams)
   }
   else
     throw Fmi::Exception(BCP, "Unsupported output format: " + reqParams.format);
+
+  // Stepping is not applicable to querydata output (as in the /download interface)
+  if ((reqParams.outputFormat == QD) && (!reqParams.gridStep.empty()))
+    throw Fmi::Exception(BCP, "Cannot specify scale-factor when using qd format");
 }
 
 // Parse packing type and bitspervalue for grib

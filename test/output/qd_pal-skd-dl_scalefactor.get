@@ -1,0 +1,8 @@
+Status: 400
+Content-Type: application/problem+json
+
+{
+  "detail" : "Cannot specify scale-factor when using qd format",
+  "status" : 400,
+  "title" : "Bad Request"
+}
