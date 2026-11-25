@@ -3444,6 +3444,12 @@ NFmiTimeDescriptor DataStreamer::makeTimeDescriptor(const Engine::Querydata::Q& 
 
     for (; (timeIter != itsDataTimes.end()); timeIter++)
     {
+      // Times after the last data time are not extracted (see skipToFirstDataTime); querydata
+      // output must not declare them either, since data is written for the extracted times only
+
+      if ((itsReqParams.outputFormat == QD) && (timeIter->utc_time() > itsLastDataTime))
+        break;
+
       dataTimes.Add(new NFmiMetTime(timeIter->utc_time()));
 
       if ((!requestTimes) && (itsReqParams.outputFormat != QD))

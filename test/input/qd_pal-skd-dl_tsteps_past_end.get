@@ -1,0 +1,1 @@
+GET	/download?param=4&producer=pal_skandinavia_dl&format=qd&starttime=20130929T1700&endtime=20130929T2000&origintime=20130920T1237&timestep=60 HTTP/1.0
