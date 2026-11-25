@@ -4528,7 +4528,13 @@ void DataStreamer::getGridValues(const Engine::Querydata::Q& q,
     else if (nonNativeGrid)
       itsGridValues = q->pressureValues(*grid, mt, level, q->isRelativeUV());
     else
+    {
+      // Must manually crop the data if bounding was given; the whole grid is returned
+      // ('cropMan' was set by the call to getAreaAndGrid() for the first level only)
+      //
+      itsCropping.cropMan = itsCropping.crop;
       itsGridValues = q->pressureValues(mt, level);
+    }
   }
   else
     // Using gdal/proj4 projection.
