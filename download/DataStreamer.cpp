@@ -3232,6 +3232,18 @@ NFmiLevelBag DataStreamer::makeRequestedLevelBag(const Engine::Querydata::Q& q,
     for (auto reqLevel = itsSortedDataLevels.begin(); (reqLevel != itsSortedDataLevels.end());
          reqLevel++)
     {
+      // Levels which are neither in the data nor interpolatable are not extracted (see
+      // isLevelAvailable); querydata output must not declare them either, since data is
+      // written for the extracted levels only
+
+      if (itsReqParams.outputFormat == QD)
+      {
+        int level = *reqLevel;
+        bool exactLevel = false;
+        if (!isLevelAvailable(q, level, exactLevel))
+          continue;
+      }
+
       lbag.AddLevel(NFmiLevel(itsNativeLevelType, *reqLevel));
 
       if (itsReqParams.outputFormat != QD)
@@ -3241,6 +3253,11 @@ NFmiLevelBag DataStreamer::makeRequestedLevelBag(const Engine::Querydata::Q& q,
         break;
       }
     }
+
+    if ((itsReqParams.outputFormat == QD) && (lbag.GetSize() == 0))
+      throw Fmi::Exception(BCP, "No requested level available in data");
+
+    q->levelIndex(levelIndex);
   }
   else
   {
