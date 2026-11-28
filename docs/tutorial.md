@@ -81,7 +81,7 @@ options into a `ReqParams` struct (`download/Query.h`). The important groups are
 | Levels | `level`, `levels`, `minlevel`, `maxlevel` | Querydata only. Grid content encodes the level in the parameter name. |
 | Geometry | `projection`, `bbox`, `gridcenter`, `gridsize`, `gridresolution`, `gridstep`, `datum` | `bbox` and `gridcenter` are exclusive, as are `gridsize` and `gridresolution`. |
 | Format | `format`, `packing`, `bitspervalue`, `tablesversion` | `grib1`, `grib2`, `netcdf`, `geotiff` (also `gtiff`, `tiff`), `qd`. Packing options apply to GRIB only and must be given together. |
-| Tuning | `gridparamblocksize`, `gridtimeblocksize`, `chunksize` | Grid content only. |
+| Tuning | `gridparamblocksize`, `gridtimeblocksize`, `chunksize` | Grid content only, /download only. |
 
 Every option is read through helpers that consult the producer's
 `disabledReqParameters` list from the configuration. A disabled option is not an error;

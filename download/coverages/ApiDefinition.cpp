@@ -89,8 +89,6 @@ const std::vector<Extension> extensions{
     {"packing", "string", "GRIB packing type, e.g. grid_simple or grid_second_order"},
     {"bitspervalue", "integer", "GRIB bits per value"},
     {"tablesversion", "integer", "GRIB 2 tables version"},
-    {"gridparamblocksize", "integer", "Number of parameters fetched from the grid engine at a time"},
-    {"gridtimeblocksize", "integer", "Number of times fetched from the grid engine at a time"},
     {"format", "string", "Output format as a download plugin format name, an alternative to f"},
     {"param", "array", "Comma separated list of parameters, an alternative to properties"}};
 // clang-format on
