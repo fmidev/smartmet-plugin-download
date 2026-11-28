@@ -441,8 +441,8 @@ class DataStreamer : public Spine::HTTP::ContentStreamer
     std::optional<BBoxCorners> targetBBox;  // target projection native coordinate bbox
     double southernPoleLat = 0.0;                 // wkt p4 EXTENSION o_lat_p
     double southernPoleLon = 0.0;                 // wkt p4 EXTENSION o_lon_p
-    std::unique_ptr<double> rotLongitudes;  // rotated coords for rotlat grid
-    std::unique_ptr<double> rotLatitudes;   //
+    std::unique_ptr<double[]> rotLongitudes;  // rotated coords for rotlat grid
+    std::unique_ptr<double[]> rotLatitudes;   //
 
     using StringMapSet = std::map<std::string, std::set<std::string>>;
     using OriginTimeTimes = StringMapSet;
