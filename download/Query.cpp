@@ -16,6 +16,7 @@
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <macgyver/TimeParser.h>
+#include <macgyver/TimeZones.h>
 #include <newbase/NFmiLevelType.h>
 #include <newbase/NFmiParameterName.h>
 #include <spine/Convenience.h>
@@ -932,6 +933,21 @@ void Query::parseTimeOptions(const Spine::HTTP::Request& theReq)
   {
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
   }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Check the time zone option
+ *
+ * TimeZones::time_zone_from_string returns UTC for an unknown name, a misspelled
+ * name in a request is an error instead.
+ */
+// ----------------------------------------------------------------------
+
+void Query::checkTimeZone(const Fmi::TimeZones &timeZones) const
+{
+  if (!boost::iequals(timeZone, "utc") && !timeZones.is_region(timeZone))
+    throw Fmi::Exception(BCP, "Unknown time zone '" + timeZone + "'");
 }
 
 // ----------------------------------------------------------------------

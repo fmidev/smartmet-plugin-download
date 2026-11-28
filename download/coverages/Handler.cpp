@@ -31,6 +31,7 @@
 #include <json/version.h>
 #include <macgyver/Cancellation.h>
 #include <macgyver/CharsetTools.h>
+#include <engines/geonames/Engine.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
@@ -2219,6 +2220,7 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
 
     // Construct Query from the translated request
     auto query = Query(dlReq, itsGridEngine, reqParams.originTime, reqParams.test);
+    query.checkTimeZone(itsGeoEngine->getTimeZones());
 
     // Determine start/end times
     Fmi::DateTime startTime;

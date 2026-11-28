@@ -15,6 +15,7 @@
 #include <boost/lexical_cast.hpp>
 #include <engines/grid/Engine.h>
 #include <grid-files/common/Typedefs.h>
+#include <engines/geonames/Engine.h>
 #include <macgyver/Cancellation.h>
 #include <macgyver/DateTime.h>
 #include <macgyver/Exception.h>
@@ -672,6 +673,7 @@ void DownloadHandler::requestHandler(const Spine::Reactor& /* theReactor */,
           getRequestParams(theRequest, reqParams, *itsConfig, *itsQEngine, itsGridEngine);
 
       auto query = Query(theRequest, itsGridEngine, reqParams.originTime, reqParams.test);
+      query.checkTimeZone(itsGeoEngine->getTimeZones());
 
       // Determine start/end times from parsed request parameters
 

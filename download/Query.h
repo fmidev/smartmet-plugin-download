@@ -26,6 +26,10 @@
 #include <utility>
 #include <vector>
 
+namespace Fmi
+{
+class TimeZones;
+}  // namespace Fmi
 namespace SmartMet::Spine::HTTP
 {
 class Request;
@@ -263,6 +267,9 @@ class Query
   Levels levels;
 
   std::string timeZone;
+
+  // Throws for a tz option which is not utc or a known time zone name
+  void checkTimeZone(const Fmi::TimeZones &timeZones) const;
 
   TimeSeries::OptionParsers::ParameterOptions pOptions;
   TimeSeries::TimeSeriesGeneratorOptions tOptions;
