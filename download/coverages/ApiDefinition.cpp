@@ -155,8 +155,10 @@ void add_components(OA::Document& doc, const Config& config, std::size_t maxEnum
                 "query",
                 "Comma separated subsets axis(low:high) or axis(value), e.g. "
                 "Lat(60:70),Lon(20:30) or pressure(850). The axes are Lat, Lon, time and the "
-                "vertical axes pressure, height and level. Lat and Lon must be given together "
-                "as ranges, they select the same area as bbox.",
+                "vertical axes pressure, height and level, either end of a time or vertical "
+                "range may be * (open). Lat and Lon must be given together, both as ranges with "
+                "numeric ends: one of them alone, a single value or * is refused with 400. They "
+                "select the same area as bbox.",
                 stringSchema()));
   doc.addComponent("parameters",
                    "datetime",

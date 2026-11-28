@@ -151,9 +151,15 @@ Recognized axes:
 |---|---|
 | `pressure`, `height`, `level` | Range → `minlevel`/`maxlevel`, single value → `level` |
 | `time` | Range → `starttime`/`endtime`, single value → both |
+| `Lat`, `Lon` | Both ranges together → `bbox=lon1,lat1,lon2,lat2` |
 
-Either bound of a range may be omitted (`pressure(500:)`). Quotes around time
-values are optional.
+Either bound of a time or vertical range may be omitted or given as `*`
+(`pressure(500:)`, `pressure(500:*)`). Quotes around time values are optional.
+
+`Lat` and `Lon` must be given together and both as ranges with numeric ends,
+for example `subset=Lat(60:70),Lon(20:30)`. One of them alone, a single value
+(`Lat(60)`) or an open end (`Lat(60:*)`) is refused with 400 Bad Request, since
+it would need the extent of the data in the output CRS.
 
 ### Scaling (`scale-size`, `scale-axes`, `scale-factor`)
 
