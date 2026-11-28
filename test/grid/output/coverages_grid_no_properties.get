@@ -1,0 +1,8 @@
+Status: 400
+Content-Type: application/problem+json
+
+{
+  "detail" : "The properties option is required with source=grid",
+  "status" : 400,
+  "title" : "Bad Request"
+}

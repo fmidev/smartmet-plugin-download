@@ -2408,6 +2408,12 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
         dlReq.setParameter("param", names);
     }
 
+    // Grid parameter names include the level and the forecast type, there are no defaults
+    if (!dlReq.getParameter("param") && reqParams.dataSource != QueryData)
+      throw Fmi::Exception(BCP,
+                           "The properties option is required with source=" +
+                               Spine::optional_string(theRequest.getParameter("source"), "grid"));
+
     // Construct Query from the translated request
     auto query = Query(dlReq, itsGridEngine, reqParams.originTime, reqParams.test);
     query.checkTimeZone(itsGeoEngine->getTimeZones());

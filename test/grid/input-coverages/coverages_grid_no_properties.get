@@ -1,0 +1,2 @@
+GET /coverages/collections/PAL_SKANDINAVIA/coverage?source=grid&f=grib2 HTTP/1.0
+X-Test-Headers: Content-Type
