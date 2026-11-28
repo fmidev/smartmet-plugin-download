@@ -1,0 +1,2 @@
+GET	/coverages/collections/pal_skandinavia_dl/coverage?properties=4&f=qd&datetime=2013-09-17T04:30:00Z HTTP/1.0
+X-Test-Headers: Content-Type

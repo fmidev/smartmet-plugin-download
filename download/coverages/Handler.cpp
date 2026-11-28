@@ -2271,6 +2271,35 @@ std::size_t timeCount(const Json::Value& temporal, const string& datetime)
     return all;
   return intervalTimes(temporal, datetime, slash, step).value_or(all);
 }
+
+// Whether the time is one of the times of the temporal extent, true if it cannot be told
+bool isDataTime(const Json::Value& temporal, const Fmi::DateTime& t)
+{
+  try
+  {
+    const auto& coordinates = temporal["grid"]["coordinates"];
+    if (coordinates.isArray())
+    {
+      for (const auto& c : coordinates)
+        if (Fmi::TimeParser::parse(c.asString()) == t)
+          return true;
+      return false;
+    }
+    const auto& interval = temporal["interval"][0];
+    const long step = durationMinutes(temporal["grid"]["resolution"].asString());
+    if (!interval.isArray() || step <= 0)
+      return true;
+    const auto start = Fmi::TimeParser::parse(interval[0].asString());
+    const auto end = Fmi::TimeParser::parse(interval[1].asString());
+    if (t < start || t > end)
+      return false;
+    return ((t - start).total_seconds() % (60 * step)) == 0;
+  }
+  catch (...)
+  {
+    return true;
+  }
+}
 }  // namespace
 
 void CoveragesHandler::handleOutline(const Spine::HTTP::Request& theRequest,
@@ -2417,6 +2446,27 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
     // Construct Query from the translated request
     auto query = Query(dlReq, itsGridEngine, reqParams.originTime, reqParams.test);
     query.checkTimeZone(itsGeoEngine->getTimeZones());
+
+    // OGC API: an instant without data is not found. /download moves it to the next data time.
+    const auto datetime = Spine::optional_string(theRequest.getParameter("datetime"), "");
+    if (!datetime.empty() && datetime.find('/') == string::npos &&
+        !dlReq.getParameter("origintime"))
+    {
+      const auto t =
+          (boost::iequals(query.timeZone, "utc")
+               ? Fmi::TimeParser::parse(datetime)
+               : Fmi::TimeParser::parse(
+                     datetime, itsGeoEngine->getTimeZones().time_zone_from_string(query.timeZone))
+                     .utc_time());
+      if (!isDataTime(extent(collectionId)["temporal"], t))
+      {
+        setProblemResponse(theResponse,
+                           Spine::HTTP::Status::not_found,
+                           "Not Found",
+                           "No data at datetime " + datetime);
+        return;
+      }
+    }
 
     // Determine start/end times
     Fmi::DateTime startTime;

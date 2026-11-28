@@ -1,0 +1,8 @@
+Status: 404
+Content-Type: application/problem+json
+
+{
+  "detail" : "No data at datetime 2000-01-01T00:00:00Z",
+  "status" : 404,
+  "title" : "Not Found"
+}

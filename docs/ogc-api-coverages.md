@@ -128,7 +128,10 @@ datetime=../2024-01-02                     open start
 datetime=2024-01-01/..                     open end
 ```
 
-A single instant returns exactly one timestep. An open bound leaves the
+A single instant returns exactly one timestep, the one at that time: an instant
+which is not a time of the data (of the latest model run unless `origintime` is
+given) answers 404 Not Found. The legacy /download interface instead moves a
+start time to the next time of the data. An open bound leaves the
 corresponding end of the range at the data default (start or end of the
 dataset).
 
