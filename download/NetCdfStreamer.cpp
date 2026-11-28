@@ -59,6 +59,7 @@
 #include <system_error>
 #include <unistd.h>
 #include <utility>
+#include <vector>
 
 namespace
 {
@@ -2159,17 +2160,23 @@ NcDim NetCdfStreamer::addTimeBounds(long periodLengthInMinutes,
     // Determine and store time bounds
 
     // The bounds must be in the unit of the time axis, which is minutes or hours depending on
-    // the requested time step. For the longer units (days, months, years) the offsets are still
-    // counted with the data time step, since the bounds are stored as whole numbers
+    // the requested time step. For months and years the offsets are still counted with the data
+    // time step, since the bounds are stored as whole numbers
 
     long boundsTimeStep = (((itsTimeAxisStep > 0) && (itsTimeAxisStep < minutesInDay))
                                ? itsTimeAxisStep
                                : itsDataTimeStep);
 
+    // With a time axis in days the periods are not whole days: the bounds are then fractional
+    // days stored as doubles
+
+    const bool dayBounds = (itsTimeAxisStep == minutesInDay);
+
     auto timeIter = itsDataTimes.begin();
     Fmi::DateTime startTime = itsDataTimes.front().utc_time();
     Fmi::DateTime vt;
-    int bounds[2 * itsTimeDim.getSize()];
+    std::vector<int> bounds(2 * itsTimeDim.getSize());
+    std::vector<double> dbounds(2 * itsTimeDim.getSize());
     size_t i = 0;
 
     for (; (timeIter != itsDataTimes.end()); timeIter++)
@@ -2177,22 +2184,32 @@ NcDim NetCdfStreamer::addTimeBounds(long periodLengthInMinutes,
       // Period start time offset
       //
       vt = timeIter->utc_time();
+      auto periodStart = getPeriodStartTime(vt, periodLengthInMinutes);
 
-      bounds[i] =
-          getTimeOffset(getPeriodStartTime(vt, periodLengthInMinutes), startTime, boundsTimeStep);
-      i++;
+      if (dayBounds)
+      {
+        dbounds[i++] = (periodStart - startTime).total_seconds() / 86400.0;
+        dbounds[i++] = (vt - startTime).total_seconds() / 86400.0;
+      }
+      else
+      {
+        bounds[i++] = getTimeOffset(periodStart, startTime, boundsTimeStep);
 
-      // Validtime's offset
+        // Validtime's offset
 
-      bounds[i] = getTimeOffset(vt, startTime, boundsTimeStep);
-      i++;
+        bounds[i++] = getTimeOffset(vt, startTime, boundsTimeStep);
+      }
     }
 
     string name("time_bounds_" + pName);
 
-    auto timeBoundsVar = addVariable(name, ncInt, tDim, itsTimeBoundsDim);
+    auto timeBoundsVar = addVariable(
+        name, (dayBounds ? NcType(ncDouble) : NcType(ncInt)), tDim, itsTimeBoundsDim);
 
-    CHECK(timeBoundsVar.putVar(bounds), "Failed to store time bounds");
+    if (dayBounds)
+      CHECK(timeBoundsVar.putVar(dbounds.data()), "Failed to store time bounds");
+    else
+      CHECK(timeBoundsVar.putVar(bounds.data()), "Failed to store time bounds");
 
     // Connect the bounds to the time variable
 
