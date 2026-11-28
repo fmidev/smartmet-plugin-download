@@ -567,7 +567,7 @@ void NetCdfStreamer::addTimeDimension()
     auto timeIter = itsDataTimes.begin();
     Fmi::DateTime startTime = itsDataTimes.front().utc_time();
     size_t timeSize = 0;
-    itsTimeValues.reserve(itsDataTimes.size());
+    itsTimeValues.resize(itsDataTimes.size());
     int *times = itsTimeValues.data();
 
     for (; (timeIter != itsDataTimes.end()); timeIter++, timeSize++)
