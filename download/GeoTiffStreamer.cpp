@@ -31,6 +31,7 @@
 #include <spine/Parameter.h>
 #include <spine/Thread.h>
 #include <cmath>
+#include <cpl_error.h>
 #include <gdal_priv.h>
 #include <iostream>
 #include <list>
@@ -498,6 +499,7 @@ void GeoTiffStreamer::writeFile()
 
     const char* creationOptions[] = {"COMPRESS=DEFLATE", "PREDICTOR=3", nullptr};
 
+    CPLErrorReset();
     GDALDataset* ds = driver->Create(itsFilename.c_str(),
                                      (int)itsWidth,
                                      (int)itsHeight,
@@ -505,7 +507,8 @@ void GeoTiffStreamer::writeFile()
                                      GDT_Float32,
                                      const_cast<char**>(creationOptions));
     if (!ds)
-      throw Fmi::Exception(BCP, "Failed to create GeoTIFF file " + itsFilename);
+      throw Fmi::Exception(BCP, "Failed to create GeoTIFF file " + itsFilename)
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     try
     {
@@ -542,7 +545,8 @@ void GeoTiffStreamer::writeFile()
                                   0,
                                   0);
         if (err != CE_None)
-          throw Fmi::Exception(BCP, "Failed to write GeoTIFF raster band");
+          throw Fmi::Exception(BCP, "Failed to write GeoTIFF raster band")
+              .addParameter("GDAL error", CPLGetLastErrorMsg());
       }
     }
     catch (...)

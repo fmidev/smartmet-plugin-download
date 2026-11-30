@@ -45,6 +45,7 @@
 #include <timeseries/TimeSeriesGeneratorOptions.h>
 #include <algorithm>
 #include <cmath>
+#include <cpl_error.h>
 #include <cstddef>
 #include <initializer_list>
 #include <limits>
@@ -577,7 +578,8 @@ string crsToProjection(const string &crs)
 
   OGRSpatialReference srs;
   if (srs.SetFromUserInput(crs.c_str()) != OGRERR_NONE)
-    throw Fmi::Exception(BCP, "Unsupported crs '" + crs + "'");
+    throw Fmi::Exception(BCP, "Unsupported crs '" + crs + "'")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
 
   if (!srs.IsProjected())
     return "latlon";
@@ -586,7 +588,8 @@ string crsToProjection(const string &crs)
   if ((srs.exportToProj4(&projStrC) != OGRERR_NONE) || !projStrC)
   {
     CPLFree(projStrC);
-    throw Fmi::Exception(BCP, "Unsupported crs '" + crs + "'");
+    throw Fmi::Exception(BCP, "Unsupported crs '" + crs + "'")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
   }
 
   string projStr(projStrC);
@@ -1795,7 +1798,8 @@ std::unique_ptr<OGRSpatialReference> spatialReference(const string& desc)
     d = "EPSG:4326";
   auto srs = std::make_unique<OGRSpatialReference>();
   if (srs->SetFromUserInput(d.c_str()) != OGRERR_NONE)
-    throw Fmi::Exception(BCP, "Unsupported crs '" + desc + "'");
+    throw Fmi::Exception(BCP, "Unsupported crs '" + desc + "'")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
   srs->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
   return srs;
 }
@@ -1809,9 +1813,11 @@ struct Transformation
 Transformation transformation(const OGRSpatialReference& from, const OGRSpatialReference& to)
 {
   Transformation t;
+  CPLErrorReset();
   t.ct.reset(OGRCreateCoordinateTransformation(&from, &to));
   if (!t.ct)
-    throw Fmi::Exception(BCP, "Failed to create a coordinate transformation");
+    throw Fmi::Exception(BCP, "Failed to create a coordinate transformation")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
   return t;
 }
 

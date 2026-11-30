@@ -25,6 +25,7 @@
 #include <spine/HTTP.h>
 #include <spine/HostInfo.h>
 #include <timeseries/TimeSeriesGeneratorOptions.h>
+#include <cpl_error.h>
 #include <cstring>
 #include <memory>
 #include <ogr_spatialref.h>
@@ -158,7 +159,8 @@ ProjType getProjectionType(ReqParams &reqParams, bool legacyMode)
               throw Fmi::Exception(BCP,
                                    "srs.importFromEPSG(" +
                                        boost::lexical_cast<string>(reqParams.epsgCode) +
-                                       ") error " + boost::lexical_cast<string>(err));
+                                       ") error " + boost::lexical_cast<string>(err))
+                  .addParameter("GDAL error", CPLGetLastErrorMsg());
 
             // In legacy mode geographic epsg projections (e.g. epsg:4326) are handled as
             // newbase latlon (just to enable cropping)

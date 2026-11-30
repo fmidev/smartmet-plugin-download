@@ -55,6 +55,7 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
+#include <cpl_error.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -2039,14 +2040,16 @@ void DataStreamer::getBBox(const Engine::Querydata::Q& q,
     OGRErr err = 0;
 
     if ((err = sourceSRS.SetFromUserInput(sourceArea.ProjStr().c_str())) != OGRERR_NONE)
-      throw Fmi::Exception(BCP, "srs.Set(ProjStr) error " + boost::lexical_cast<string>(err));
+      throw Fmi::Exception(BCP, "srs.Set(ProjStr) error " + boost::lexical_cast<string>(err))
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     sourceSRS.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
 
     OGRCoordinateTransformation* ct =
         itsResources.getCoordinateTransformation(&sourceSRS, &targetSRS);
     if (!ct)
-      throw Fmi::Exception(BCP, "OGRCreateCoordinateTransformation failed");
+      throw Fmi::Exception(BCP, "OGRCreateCoordinateTransformation failed")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     // Loop all columns of first and last row and first and last columns of other rows.
 
@@ -2166,7 +2169,8 @@ void DataStreamer::getBBox(const Engine::Querydata::Q& q,
     if (targetLLSRS)
     {
       if (!(LL2Prct = itsResources.getCoordinateTransformation(targetLLSRS, &targetSRS)))
-        throw Fmi::Exception(BCP, "OGRCreateCoordinateTransformation failed");
+        throw Fmi::Exception(BCP, "OGRCreateCoordinateTransformation failed")
+            .addParameter("GDAL error", CPLGetLastErrorMsg());
     }
 
     double blX = NAN;
@@ -2241,7 +2245,8 @@ void DataStreamer::getRegLLBBox(const Engine::Querydata::Q& q,
           itsResources.getCoordinateTransformation(&targetSRS, targetLLSRS);
 
       if (!ct)
-        throw Fmi::Exception(BCP, "OGRCreateCoordinateTransformation failed");
+        throw Fmi::Exception(BCP, "OGRCreateCoordinateTransformation failed")
+            .addParameter("GDAL error", CPLGetLastErrorMsg());
 
       double blLon = itsBoundingBox.bottomLeft.X();
       double blLat = itsBoundingBox.bottomLeft.Y();
@@ -2769,7 +2774,8 @@ bool DataStreamer::getTargetCS(OGRSpatialReference& wgs84ProjectedSrs,
       throw Fmi::Exception(BCP,
                            "transform: srs.importFromEPSG(" +
                                boost::lexical_cast<string>(itsReqParams.epsgCode) + ") error " +
-                               boost::lexical_cast<string>(err));
+                               boost::lexical_cast<string>(err))
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     bool wgs84ProjLL = (!(wgs84ProjectedSrs.IsProjected()));
 
@@ -2984,7 +2990,8 @@ void DataStreamer::setTransformedCoordinates(const Engine::Querydata::Q& q, cons
     if ((itsReqParams.projType != P_Epsg) && Datum::isDatumShiftToWGS84(itsReqParams.datumShift))
       if ((err = wgs84PrSrsPtr->SetWellKnownGeogCS("WGS84")) != OGRERR_NONE)
         throw Fmi::Exception(BCP,
-                             "transform: srs.Set(WGS84) error " + boost::lexical_cast<string>(err));
+                             "transform: srs.Set(WGS84) error " + boost::lexical_cast<string>(err))
+            .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     // If projected output cs, get geographic output cs
 
@@ -3008,12 +3015,14 @@ void DataStreamer::setTransformedCoordinates(const Engine::Querydata::Q& q, cons
     OGRCoordinateTransformation* wgs84Pr2QDLLct =
         itsResources.getCoordinateTransformation(wgs84PrSrsPtr, qdLLSrsPtr);
     if (!wgs84Pr2QDLLct)
-      throw Fmi::Exception(BCP, "transform: OGRCreateCoordinateTransformation(wgs84,qd) failed");
+      throw Fmi::Exception(BCP, "transform: OGRCreateCoordinateTransformation(wgs84,qd) failed")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     OGRCoordinateTransformation* wgs84Pr2LLct = nullptr;
     if ((!wgs84ProjLL) &&
         (!(wgs84Pr2LLct = itsResources.getCoordinateTransformation(wgs84PrSrsPtr, wgs84LLSrsPtr))))
-      throw Fmi::Exception(BCP, "transform: OGRCreateCoordinateTransformation(wgs84,wgs84) failed");
+      throw Fmi::Exception(BCP, "transform: OGRCreateCoordinateTransformation(wgs84,wgs84) failed")
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     transformGridCoordinates(wgs84Pr2QDLLct, wgs84Pr2LLct, qdProjLL, wgs84ProjLL);
   }
@@ -3106,7 +3115,8 @@ string DataStreamer::getWKT(OGRSpatialReference* geometrySRS) const
     char* ppszResult = nullptr;
 
     if ((err = geometrySRS->exportToWkt(&ppszResult, papszOptions)) != OGRERR_NONE)
-      throw Fmi::Exception(BCP, "exportToWkt error " + boost::lexical_cast<string>(err));
+      throw Fmi::Exception(BCP, "exportToWkt error " + boost::lexical_cast<string>(err))
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     string WKT = ppszResult;
     CPLFree(ppszResult);
@@ -5627,14 +5637,16 @@ void DataStreamer::getGridBBox()
     OGRErr err = toSRS.SetFromUserInput(itsReqParams.projection.c_str());
 
     if (err != OGRERR_NONE)
-      throw Fmi::Exception(BCP, "Could not initialize target crs: " + itsReqParams.projection);
+      throw Fmi::Exception(BCP, "Could not initialize target crs: " + itsReqParams.projection)
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     inputSRS->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
     toSRS.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
 
     err = exterior.transformTo(&toSRS);
     if (err != OGRERR_NONE)
-      throw Fmi::Exception(BCP, "Failed to transform bbox: " + itsReqParams.projection);
+      throw Fmi::Exception(BCP, "Failed to transform bbox: " + itsReqParams.projection)
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     OGREnvelope psEnvelope;
     exterior.getEnvelope(&psEnvelope);
@@ -5711,7 +5723,8 @@ void DataStreamer::getGridBBoxFromUserBBox()
 
     OGRSpatialReference toSRS;
     if (toSRS.SetFromUserInput(itsReqParams.projection.c_str()) != OGRERR_NONE)
-      throw Fmi::Exception(BCP, "Could not initialize target crs: " + itsReqParams.projection);
+      throw Fmi::Exception(BCP, "Could not initialize target crs: " + itsReqParams.projection)
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
 
     toSRS.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
 
@@ -5725,7 +5738,8 @@ void DataStreamer::getGridBBoxFromUserBBox()
 
     if (terr != OGRERR_NONE)
       throw Fmi::Exception(BCP,
-                           "Failed to transform bbox to target crs: " + itsReqParams.projection);
+                           "Failed to transform bbox to target crs: " + itsReqParams.projection)
+          .addParameter("GDAL error", CPLGetLastErrorMsg());
   }
   catch (...)
   {
