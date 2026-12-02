@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
-Version: 26.11.30
+Version: 26.12.2
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -26,10 +26,10 @@ BuildRequires: eccodes >= 2.48.0
 BuildRequires: eccodes-devel >= 2.48.0
 BuildRequires: jsoncpp-devel >= 1.8.4
 BuildRequires: libconfig17 >= 1.7.3
-BuildRequires: smartmet-library-spine-devel >= 26.11.26
-BuildRequires: smartmet-library-macgyver-devel >= 26.11.26
-BuildRequires: smartmet-library-timeseries-devel >= 26.11.4
-BuildRequires: smartmet-library-newbase-devel >= 26.10.16
+BuildRequires: smartmet-library-spine-devel >= 26.12.2
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
+BuildRequires: smartmet-library-timeseries-devel >= 26.12.2
+BuildRequires: smartmet-library-newbase-devel >= 26.12.2
 BuildRequires: smartmet-library-grid-content-devel >= 26.10.20
 BuildRequires: smartmet-library-grid-files-devel >= 26.10.20
 BuildRequires: netcdf-devel
@@ -44,11 +44,11 @@ Requires: eccodes >= 2.48.0
 Requires: jsoncpp >= 1.8.4
 Requires: libconfig17 >= 1.7.3
 Requires: jasper-libs
-Requires: smartmet-library-macgyver >= 26.11.26
-Requires: smartmet-library-timeseries >= 26.11.4
-Requires: smartmet-library-spine >= 26.11.26
+Requires: smartmet-library-macgyver >= 26.12.2
+Requires: smartmet-library-timeseries >= 26.12.2
+Requires: smartmet-library-spine >= 26.12.2
 Requires: smartmet-swagger-ui
-Requires: smartmet-library-newbase >= 26.10.17
+Requires: smartmet-library-newbase >= 26.12.2
 Requires: smartmet-engine-querydata >= 26.11.5
 Requires: smartmet-library-grid-content >= 26.10.20
 Requires: smartmet-library-grid-files >= 26.10.20
@@ -72,7 +72,7 @@ Obsoletes: smartmet-brainstorm-dlsplugin-debuginfo < 16.11.1
 #TestRequires: smartmet-engine-querydata >= 26.11.5
 #TestRequires: smartmet-utils-devel >= 26.9.3
 #TestRequires: smartmet-library-spine-plugin-test >= 26.11.26
-#TestRequires: smartmet-library-newbase-devel >= 26.10.16
+#TestRequires: smartmet-library-newbase-devel >= 26.12.2
 #TestRequires: smartmet-qdtools >= 26.10.17
 #TestRequires: smartmet-qdtools-test-data >= 26.11.3
 #TestRequires: smartmet-test-data >= 26.10.17-1
@@ -111,6 +111,19 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/plugins/download.so
 
 %changelog
+* Wed Dec 2 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
+- Fixed NetCDF output: swapped levels for data in descending level order, empty output
+  when a bounding box is combined with interpolation, time bounds when the time axis is in
+  minutes, and the size of the time value vector
+- Fixed truncated querydata output when endtime is after the last data time; levels
+  outside the data are left out
+- Fixed the last grid point of stepped latlon GRIB output
+- Fixed swapped centre latitude and longitude in the datum shift, and the size of a
+  gridcenter area with an EPSG projection or a datum shift
+- Interpolated pressure levels following a native level are cropped
+- Coverage requests accept repeated subset parameters
+- The rotated grid coordinate arrays are held in unique_ptr<double[]>
+
 * Mon Nov 30 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.11.30-1.fmi
 - GDAL error messages are now included in the exceptions thrown when a GDAL call fails
 
