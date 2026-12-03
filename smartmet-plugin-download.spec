@@ -3,7 +3,7 @@
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
 Version: 26.12.3
-Release: 2%{?dist}.fmi
+Release: 3%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-download
@@ -111,6 +111,11 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/plugins/download.so
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-3.fmi
+- OGC API Coverages fixes: axis names, Lat and Lon subsets, open subset intervals, properties, multifile producers, disabled parameters, level and forecast number ranges, scale-factor, GRIB2 tables versions, 404 answers
+- Store NetCDF time bounds in days when the time axis is in days
+- Crop interpolated pressure levels which follow a native level
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-2.fmi
 - Rebuilt for the engine-querydata API change
 
