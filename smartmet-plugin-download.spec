@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
-Version: 26.12.2
+Version: 26.12.3
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -26,16 +26,16 @@ BuildRequires: eccodes >= 2.48.0
 BuildRequires: eccodes-devel >= 2.48.0
 BuildRequires: jsoncpp-devel >= 1.8.4
 BuildRequires: libconfig17 >= 1.7.3
-BuildRequires: smartmet-library-spine-devel >= 26.12.2
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
-BuildRequires: smartmet-library-timeseries-devel >= 26.12.2
-BuildRequires: smartmet-library-newbase-devel >= 26.12.2
-BuildRequires: smartmet-library-grid-content-devel >= 26.10.20
-BuildRequires: smartmet-library-grid-files-devel >= 26.10.20
+BuildRequires: smartmet-library-spine-devel >= 26.12.3
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
+BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.3
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.3
 BuildRequires: netcdf-devel
-BuildRequires: smartmet-engine-querydata-devel >= 26.11.5
-BuildRequires: smartmet-engine-geonames-devel >= 26.10.16
-BuildRequires: smartmet-engine-grid-devel >= 26.10.16
+BuildRequires: smartmet-engine-querydata-devel >= 26.12.3
+BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
+BuildRequires: smartmet-engine-grid-devel >= 26.12.3
 BuildRequires: netcdf-cxx4-devel
 BuildRequires: bzip2-devel
 BuildRequires: jasper-devel
@@ -44,16 +44,16 @@ Requires: eccodes >= 2.48.0
 Requires: jsoncpp >= 1.8.4
 Requires: libconfig17 >= 1.7.3
 Requires: jasper-libs
-Requires: smartmet-library-macgyver >= 26.12.2
-Requires: smartmet-library-timeseries >= 26.12.2
-Requires: smartmet-library-spine >= 26.12.2
+Requires: smartmet-library-macgyver >= 26.12.3
+Requires: smartmet-library-timeseries >= 26.12.3
+Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-swagger-ui
-Requires: smartmet-library-newbase >= 26.12.2
-Requires: smartmet-engine-querydata >= 26.11.5
-Requires: smartmet-library-grid-content >= 26.10.20
-Requires: smartmet-library-grid-files >= 26.10.20
-Requires: smartmet-engine-grid >= 26.10.17
-Requires: smartmet-server >= 26.10.17
+Requires: smartmet-library-newbase >= 26.12.3
+Requires: smartmet-engine-querydata >= 26.12.3
+Requires: smartmet-library-grid-content >= 26.12.3
+Requires: smartmet-library-grid-files >= 26.12.3
+Requires: smartmet-engine-grid >= 26.12.3
+Requires: smartmet-server >= 26.12.3
 Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-system
 Requires: %{smartmet_boost}-thread
@@ -67,18 +67,18 @@ Obsoletes: smartmet-brainstorm-dlsplugin-debuginfo < 16.11.1
 #TestRequires: redis
 #TestRequires: gcc-c++
 #TestRequires: libconfig17-devel
-#TestRequires: smartmet-engine-geonames >= 26.10.17
-#TestRequires: smartmet-engine-grid >= 26.10.17
-#TestRequires: smartmet-engine-querydata >= 26.11.5
+#TestRequires: smartmet-engine-geonames >= 26.12.3-2
+#TestRequires: smartmet-engine-grid >= 26.12.3
+#TestRequires: smartmet-engine-querydata >= 26.12.3
 #TestRequires: smartmet-utils-devel >= 26.9.3
 #TestRequires: smartmet-library-spine-plugin-test >= 26.11.26
-#TestRequires: smartmet-library-newbase-devel >= 26.12.2
-#TestRequires: smartmet-qdtools >= 26.10.17
+#TestRequires: smartmet-library-newbase-devel >= 26.12.3
+#TestRequires: smartmet-qdtools >= 26.12.3
 #TestRequires: smartmet-qdtools-test-data >= 26.11.3
 #TestRequires: smartmet-test-data >= 26.10.17-1
 #TestRequires: smartmet-test-db >= 26.5.8
 #TestRequires: smartmet-library-grid-files-test >= 26.10.20-1
-#TestRequires: smartmet-library-grid-files >= 26.10.20
+#TestRequires: smartmet-library-grid-files >= 26.12.3
 #TestRequires: wgrib
 #TestRequires: wgrib2
 #TestRequires: zlib-devel
@@ -111,6 +111,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/plugins/download.so
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
+- Reject an unknown time zone name in tz=
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Wed Dec 2 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
 - Fixed NetCDF output: swapped levels for data in descending level order, empty output
   when a bounding box is combined with interpolation, time bounds when the time axis is in
