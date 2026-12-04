@@ -3,7 +3,7 @@
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
 Version: 26.12.4
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-download
@@ -30,12 +30,12 @@ BuildRequires: smartmet-library-spine-devel >= 26.12.3
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
 BuildRequires: smartmet-library-newbase-devel >= 26.12.3
-BuildRequires: smartmet-library-grid-content-devel >= 26.12.4
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.4-3
 BuildRequires: smartmet-library-grid-files-devel >= 26.12.4
 BuildRequires: netcdf-devel
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
-BuildRequires: smartmet-engine-grid-devel >= 26.12.3
+BuildRequires: smartmet-engine-grid-devel >= 26.12.4-2
 BuildRequires: netcdf-cxx4-devel
 BuildRequires: bzip2-devel
 BuildRequires: jasper-devel
@@ -50,9 +50,9 @@ Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-swagger-ui
 Requires: smartmet-library-newbase >= 26.12.3
 Requires: smartmet-engine-querydata >= 26.12.3-2
-Requires: smartmet-library-grid-content >= 26.12.4
+Requires: smartmet-library-grid-content >= 26.12.4-3
 Requires: smartmet-library-grid-files >= 26.12.4
-Requires: smartmet-engine-grid >= 26.12.3
+Requires: smartmet-engine-grid >= 26.12.4-2
 Requires: smartmet-server >= 26.12.3
 Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-system
@@ -68,7 +68,7 @@ Obsoletes: smartmet-brainstorm-dlsplugin-debuginfo < 16.11.1
 #TestRequires: gcc-c++
 #TestRequires: libconfig17-devel
 #TestRequires: smartmet-engine-geonames >= 26.12.3-2
-#TestRequires: smartmet-engine-grid >= 26.12.3
+#TestRequires: smartmet-engine-grid >= 26.12.4-2
 #TestRequires: smartmet-engine-querydata >= 26.12.3-2
 #TestRequires: smartmet-utils-devel >= 26.9.3
 #TestRequires: smartmet-library-spine-plugin-test >= 26.11.26
@@ -111,6 +111,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/plugins/download.so
 
 %changelog
+* Fri Dec 4 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-2.fmi
+- Rebuilt for the grid-content and grid engine ABI changes
+
 * Fri Dec 4 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-1.fmi
 - Repackaged due to grid-files and grid-content ABI changes
 
