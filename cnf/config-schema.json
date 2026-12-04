@@ -89,7 +89,7 @@
           "items": {
             "type": "string"
           },
-          "doc": "Request parameters not allowed."
+          "doc": "Request parameters not allowed, also in /coverages requests."
         },
         "disabledDataParameters": {
           "type": "array",
@@ -169,7 +169,7 @@
         "settings": {
           "tablesversion": {
             "type": "group",
-            "doc": "GRIB2 tables versions; min and max must be given together and the default must be within them.",
+            "doc": "GRIB2 tables versions; min and max must be given together and the default must be within them. A requested tablesversion (/download and /coverages) outside min...max is refused.",
             "settings": {
               "default": {
                 "type": "int",
@@ -258,7 +258,7 @@
               "type": "string"
             },
             "defaultDoc": "all querydata and grid producers",
-            "doc": "Producers available for download."
+            "doc": "Producers available for download; /coverages lists and serves only the enabled ones."
           }
         },
         "map": {
