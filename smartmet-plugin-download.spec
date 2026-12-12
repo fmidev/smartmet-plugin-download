@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
-Version: 26.12.8
+Version: 26.12.12
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -30,12 +30,12 @@ BuildRequires: smartmet-library-spine-devel >= 26.12.3
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
 BuildRequires: smartmet-library-newbase-devel >= 26.12.3
-BuildRequires: smartmet-library-grid-content-devel >= 26.12.4-3
-BuildRequires: smartmet-library-grid-files-devel >= 26.12.4
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.12
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.12
 BuildRequires: netcdf-devel
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
-BuildRequires: smartmet-engine-grid-devel >= 26.12.4-2
+BuildRequires: smartmet-engine-grid-devel >= 26.12.12
 BuildRequires: netcdf-cxx4-devel
 BuildRequires: bzip2-devel
 BuildRequires: jasper-devel
@@ -50,9 +50,9 @@ Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-swagger-ui
 Requires: smartmet-library-newbase >= 26.12.3
 Requires: smartmet-engine-querydata >= 26.12.3-2
-Requires: smartmet-library-grid-content >= 26.12.4-3
-Requires: smartmet-library-grid-files >= 26.12.4
-Requires: smartmet-engine-grid >= 26.12.4-2
+Requires: smartmet-library-grid-content >= 26.12.12
+Requires: smartmet-library-grid-files >= 26.12.12
+Requires: smartmet-engine-grid >= 26.12.12
 Requires: smartmet-server >= 26.12.3
 Requires: %{smartmet_boost}-iostreams
 Requires: %{smartmet_boost}-system
@@ -68,7 +68,7 @@ Obsoletes: smartmet-brainstorm-dlsplugin-debuginfo < 16.11.1
 #TestRequires: gcc-c++
 #TestRequires: libconfig17-devel
 #TestRequires: smartmet-engine-geonames >= 26.12.3-2
-#TestRequires: smartmet-engine-grid >= 26.12.4-2
+#TestRequires: smartmet-engine-grid >= 26.12.12
 #TestRequires: smartmet-engine-querydata >= 26.12.3-2
 #TestRequires: smartmet-utils-devel >= 26.9.3
 #TestRequires: smartmet-library-spine-plugin-test >= 26.11.26
@@ -78,7 +78,7 @@ Obsoletes: smartmet-brainstorm-dlsplugin-debuginfo < 16.11.1
 #TestRequires: smartmet-test-data >= 26.10.17-1
 #TestRequires: smartmet-test-db >= 26.5.8
 #TestRequires: smartmet-library-grid-files-test >= 26.10.20-1
-#TestRequires: smartmet-library-grid-files >= 26.12.4
+#TestRequires: smartmet-library-grid-files >= 26.12.12
 #TestRequires: wgrib
 #TestRequires: wgrib2
 #TestRequires: zlib-devel
@@ -114,6 +114,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.download.json
 
 %changelog
+* Sat Dec 12 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.12-1.fmi
+- Rebuilt against grid-files 26.12.12 (ABI change)
+
 * Tue Dec  8 2026 Andris Pavēnis <andris.pavenis@fmi.fi> 26.12.8-1.fmi
 - Repackage
 
