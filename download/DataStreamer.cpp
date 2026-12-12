@@ -2578,6 +2578,12 @@ void DataStreamer::setCropping(const NFmiGrid& grid)
     NFmiPoint xy1 = grid.LatLonToGrid(bl);
     NFmiPoint xy2 = grid.LatLonToGrid(tr);
 
+    // Corners outside the projection domain project to NaN, which numeric_cast does not catch
+    if (!std::isfinite(xy1.X()) || !std::isfinite(xy1.Y()) || !std::isfinite(xy2.X()) ||
+        !std::isfinite(xy2.Y()))
+      throw Fmi::Exception(BCP, "Bounding box is outside the projection domain")
+          .disableStackTrace();
+
     itsCropping.bottomLeftX = boost::numeric_cast<int>(floor(xy1.X()));
     itsCropping.bottomLeftY = boost::numeric_cast<int>(floor(xy1.Y()));
     itsCropping.topRightX = boost::numeric_cast<int>(ceil(xy2.X()));
