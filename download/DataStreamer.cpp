@@ -6050,9 +6050,15 @@ void DataStreamer::getGridQueryBBox(const QueryServer::Query& gridQuery)
     throw Fmi::Exception(BCP, string(attr) + " is empty in query result");
 
   // Take y -axis direction into account when setting bbox (reverse x -axis is not supported)
+  //
+  // The corners of a latlon grid are not swapped: they are the first and the last point of the
+  // returned grid whatever the y -axis direction of the source grid is, and swapping them
+  // would swap the longitudes too
 
-  auto BL = (((itsGridOrigo != kTopLeft) || itsCropping.crop) ? BOTTOMLEFT : TOPRIGHT);
-  auto TR = (((itsGridOrigo != kTopLeft) || itsCropping.crop) ? TOPRIGHT : BOTTOMLEFT);
+  bool swapCorners = ((itsGridOrigo == kTopLeft) && (!itsCropping.crop) &&
+                      (itsGridMetaData.projType != T::GridProjectionValue::LatLon));
+  auto BL = (swapCorners ? TOPRIGHT : BOTTOMLEFT);
+  auto TR = (swapCorners ? BOTTOMLEFT : TOPRIGHT);
   auto bb = BBoxCorners(NFmiPoint((*bbox)[BL].first, (*bbox)[BL].second),
                         NFmiPoint((*bbox)[TR].first, (*bbox)[TR].second));
 

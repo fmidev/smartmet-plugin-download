@@ -340,12 +340,14 @@ void GribStreamer::setLatlonGeometryToGrib() const
   {
     gset(itsGribHandle, "typeOfGrid", "regular_ll");
 
-    // BS-3150; adjust bbox longitudes for global grid data;
-    //          grid-engine returns blLon 0 and trLon -0.1 e.g. for ECG
+    // The corners of grid data are the first and the last point of the grid as it was returned:
+    // the rows are stored from south to north if the latitude of the last point is greater,
+    // whatever the y -axis direction of the source grid (grid.original.reverseYDirection) is.
     //
-    // Note:    grid data/grid is trusted to be returned nonflipped even though
-    //          grid.original.reverseYDirection is 1; forcing jPositive to 1.
-    //          Also swapping corner latitudes, see comment below
+    // The columns are stored from west to east. If the last longitude is not greater than the
+    // first one, the grid crosses the antimeridian (e.g. 175 ... -175, x -axis span 10 degrees)
+    // or goes around the globe (BS-3150; grid-engine returns 0 and -0.1 e.g. for ECG): trLon2
+    // is the last longitude on the same cycle as the first one
 
     auto blLon = itsBoundingBox.bottomLeft.X();
     auto trLon = itsBoundingBox.topRight.X();
@@ -353,6 +355,7 @@ void GribStreamer::setLatlonGeometryToGrib() const
     auto trLat = itsBoundingBox.topRight.Y();
     auto trLon2 = trLon;
     bool gridContent = (itsReqParams.dataSource == GridContent);
+    bool wrapped = false;
     long iNegative = 0;
     long jPositive = 0;
 
@@ -360,38 +363,10 @@ void GribStreamer::setLatlonGeometryToGrib() const
 
     if (gridContent)
     {
-      if ((blLon < 0.0) && (fabs(blLon) < 1.0) && (trLon == 0.0))
-      {
-        // Global grid data
+      wrapped = (trLon <= blLon);
 
-        trLon = trLon2 = 360 + blLon;
-        blLon = 0;
-      }
-      else if ((trLon < 0) && (blLon > 0))
-      {
-        // e.g. bbox 175,-90,-175,90, x -axis span 10 degrees
-
+      if (wrapped)
         trLon2 = trLon + 360;
-      }
-
-      // Note: If y -axis is flipped, bbox latitudes were swapped earlier; swap them back ...
-      //
-      //   getGridQueryInfo():
-      //
-      //   auto BL = (((itsGridOrigo != kTopLeft) || itsCropping.crop) ? BOTTOMLEFT : TOPRIGHT);
-      //   auto TR = (((itsGridOrigo != kTopLeft) || itsCropping.crop) ? TOPRIGHT : BOTTOMLEFT);
-      //
-      // Did not remove the initial swapping yet should it be needed in some cases i.e.
-      // should grid-engine return the bbox swapped sometimes ? Then the swapping
-      // might be needed ?
-      //
-      // So this swap should later be removed too if the initial bbox lat swapping is removed
-
-      if ((itsGridOrigo == kTopLeft) && !itsCropping.crop)
-      {
-        trLat = blLat;
-        blLat = itsBoundingBox.topRight.Y();
-      }
 
       jPositive = (blLat < trLat);
     }
@@ -404,12 +379,17 @@ void GribStreamer::setLatlonGeometryToGrib() const
 
       const double xStep = (*(itsReqParams.gridStepXY))[0].first;
       const double yStep = (*(itsReqParams.gridStepXY))[0].second;
-      const bool wrapped = (trLon2 != trLon);
 
       trLon2 = blLon + (((itsNX - 1) * xStep) * (trLon2 - blLon)) / (itsReqGridSizeX - 1);
-      trLon = ((wrapped && (trLon2 > 180)) ? (trLon2 - 360) : trLon2);
+      trLon = trLon2;
       trLat = blLat + (((itsNY - 1) * yStep) * (trLat - blLat)) / (itsReqGridSizeY - 1);
     }
+
+    // The last longitude is stored on the same cycle as the first one if it fits the range of
+    // the longitudes (359.9 for ECG)
+
+    if (wrapped)
+      trLon = ((trLon2 <= 360) ? trLon2 : (trLon2 - 360));
 
     gset(itsGribHandle, "longitudeOfFirstGridPointInDegrees", blLon);
     gset(itsGribHandle, "latitudeOfFirstGridPointInDegrees", blLat);
