@@ -1,9 +1,12 @@
 #!/bin/bash
 #
-# Grid geometry dumper for GRIB1: the grid description of the first message, and a grid point
-# of the first row, of the next to last row and of the last row as ecCodes calculates them from
-# the description. ecCodes takes the last row from the last grid point given, the other rows
-# show whether the increments given fit the first and the last grid point.
+# Grid geometry dumper for GRIB: the grid description of the first message, and for a latlon
+# grid a grid point of the first row, of the next to last row and of the last row as ecCodes
+# calculates them from the description. ecCodes takes the last row from the last grid point
+# given, the other rows show whether the increments given fit the first and the last grid point.
+#
+# The first and the last grid point of a rotated latlon grid are rotated coordinates. Its grid
+# points are not listed, since it depends on the version of ecCodes whether they are rotated.
 
 if [ \( $# -ne 1 \) -o \( ! -s $1 \) ]; then
   echo $0: args: file expected
@@ -12,6 +15,11 @@ fi
 
 grib_get -w count=1 -p gridType,Ni,Nj,ijDirectionIncrementGiven,iDirectionIncrement,jDirectionIncrement $1
 grib_get -w count=1 -p latitudeOfFirstGridPointInDegrees,longitudeOfFirstGridPointInDegrees,latitudeOfLastGridPointInDegrees,longitudeOfLastGridPointInDegrees $1
+
+if [ "$(grib_get -w count=1 -p gridType $1)" = "rotated_ll" ]; then
+  grib_get -w count=1 -p latitudeOfSouthernPoleInDegrees,longitudeOfSouthernPoleInDegrees,angleOfRotationInDegrees $1
+  exit 0
+fi
 
 ni=$(grib_get -w count=1 -p Ni $1)
 nj=$(grib_get -w count=1 -p Nj $1)

@@ -1,0 +1,1 @@
+GET	/download?producer=hirlam&param=Temperature&format=grib1&starttime=20130318T060000&timesteps=1 HTTP/1.0

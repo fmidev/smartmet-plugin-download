@@ -1,0 +1,5 @@
+#!/bin/bash
+#
+# Grid geometry dumper for GRIB2, see grb_geomdumper
+
+$(dirname $(readlink -f "$0"))/grb_geomdumper $1

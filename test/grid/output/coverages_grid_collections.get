@@ -719,7 +719,7 @@ Content-Type: application/json
               ],
               "topleft" : 
               [
-                32.96738122582795,
+                32.967381225827943,
                 72.644934639672087
               ],
               "topright" : 
@@ -1919,7 +1919,7 @@ Content-Type: application/json
             {
               "bottomleft" : 
               [
-                -18.270413091958137,
+                -18.27041309195814,
                 29.50466236505882
               ],
               "bottomright" : 
@@ -2435,6 +2435,108 @@ Content-Type: application/json
       [
         "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
       ],
+      "description" : "Coverage collection for producer hirlam",
+      "extent" : 
+      {
+        "spatial" : 
+        {
+          "bbox" : 
+          [
+            [
+              17.96450555171522,
+              55.411449740455858,
+              45.011923261952887,
+              72.644933404905117
+            ]
+          ],
+          "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+        },
+        "temporal" : 
+        {
+          "grid" : 
+          {
+            "cellsCount" : 55,
+            "resolution" : "PT1H"
+          },
+          "interval" : 
+          [
+            [
+              "2013-03-18T00:00:00Z",
+              "2013-03-20T06:00:00Z"
+            ]
+          ],
+          "trs" : "http://www.opengis.net/def/uom/ISO-8601/0/Gregorian",
+          "x-smartmet-origintime" : "2013-03-18T00:00:00Z"
+        },
+        "x-smartmet-grid" : 
+        {
+          "corners" : 
+          {
+            "bottomleft" : 
+            [
+              17.96450555171522,
+              56.984798250696358
+            ],
+            "bottomright" : 
+            [
+              26.171720581889439,
+              55.411449740455858
+            ],
+            "topleft" : 
+            [
+              32.967376909399462,
+              72.644933404905117
+            ],
+            "topright" : 
+            [
+              45.011923261952887,
+              70.004474853763355
+            ]
+          },
+          "height" : 248,
+          "resolution_km" : 
+          [
+            7.5613001213853837,
+            7.5615161242194766
+          ],
+          "width" : 72,
+          "wkt" : "PROJCRS[\"unknown\",BASEGEOGCRS[\"unknown\",DATUM[\"unknown\",ELLIPSOID[\"unknown\",6371220,0,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8901]]],CONVERSION[\"unknown\",METHOD[\"PROJ ob_tran o_proj=eqc\"],PARAMETER[\"o_lon_p\",0,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9122]]],PARAMETER[\"o_lat_p\",30,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9122]]],PARAMETER[\"lon_0\",0,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9122]]]],CS[Cartesian,2],AXIS[\"(E)\",east,ORDER[1],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]],AXIS[\"(N)\",north,ORDER[2],LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]]"
+        }
+      },
+      "id" : "hirlam",
+      "links" : 
+      [
+        {
+          "href" : "/coverages/collections/hirlam",
+          "rel" : "self",
+          "type" : "application/json"
+        },
+        {
+          "href" : "/coverages/collections/hirlam/coverage",
+          "rel" : "http://www.opengis.net/def/rel/ogc/1.0/coverage",
+          "type" : "application/netcdf"
+        },
+        {
+          "href" : "/coverages/collections/hirlam/schema",
+          "rel" : "describedby",
+          "type" : "application/json"
+        }
+      ],
+      "outputFormats" : 
+      [
+        "application/x-grib2",
+        "application/x-grib",
+        "application/netcdf",
+        "image/tiff",
+        "application/x-fmi-querydata"
+      ],
+      "title" : "hirlam"
+    },
+    {
+      "crs" : 
+      [
+        "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+      ],
       "description" : "Coverage collection for producer laea_europe",
       "extent" : {},
       "id" : "laea_europe",
@@ -2788,10 +2890,10 @@ Content-Type: application/json
           "bbox" : 
           [
             [
-              7.7882884615706729,
-              57.103030198994894,
-              42.712869026593978,
-              71.435776412893617
+              7.7882884615672126,
+              57.103030198994823,
+              42.71286902659142,
+              71.435776412893759
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -2822,30 +2924,30 @@ Content-Type: application/json
           {
             "bottomleft" : 
             [
-              15.278998722472418,
-              57.103030198994894
+              15.278998722470234,
+              57.103030198994823
             ],
             "bottomright" : 
             [
-              36.508782209029313,
-              57.292223406413498
+              36.508782209027693,
+              57.292223406413775
             ],
             "topleft" : 
             [
-              7.7882884615706729,
-              70.421393242554998
+              7.7882884615672126,
+              70.421393242554757
             ],
             "topright" : 
             [
-              42.712869026593978,
-              70.766686700768204
+              42.71286902659142,
+              70.76668670076856
             ]
           },
           "height" : 1536,
           "resolution_km" : 
           [
-            1.0007818608286578,
-            1.0006514657978873
+            1.0007818608286823,
+            1.0006514657978867
           ],
           "width" : 1280,
           "wkt" : "PROJCS[\"unknown\",GEOGCS[\"unknown\",DATUM[\"Unknown based on WGS 84 ellipsoid\",SPHEROID[\"WGS 84\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",27],PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",500000],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]"
@@ -2893,10 +2995,10 @@ Content-Type: application/json
           "bbox" : 
           [
             [
-              23.212835050341667,
-              59.059110999690404,
-              31.015322354193557,
-              62.698564286106674
+              23.212835050341376,
+              59.059110999690418,
+              31.015322354193238,
+              62.698564286106695
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -2927,30 +3029,30 @@ Content-Type: application/json
           {
             "bottomleft" : 
             [
-              23.615010337185065,
-              59.064603920727933
+              23.615010337184806,
+              59.064603920727919
             ],
             "bottomright" : 
             [
-              30.589048690825468,
-              59.059110999690404
+              30.589048690825184,
+              59.059110999690418
             ],
             "topleft" : 
             [
-              23.212835050341667,
-              62.647408436689169
+              23.212835050341376,
+              62.647408436689155
             ],
             "topright" : 
             [
-              31.015322354193557,
+              31.015322354193238,
               62.641049258654967
             ]
           },
           "height" : 2000,
           "resolution_km" : 
           [
-            0.20001999970711812,
-            0.20002000013433011
+            0.20001999970711745,
+            0.20002000013433105
           ],
           "width" : 2000,
           "wkt" : "PROJCS[\"unknown\",GEOGCS[\"unknown\",DATUM[\"Unknown based on WGS 84 ellipsoid\",SPHEROID[\"WGS 84\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",27],PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",500000],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]"
@@ -2998,9 +3100,9 @@ Content-Type: application/json
           "bbox" : 
           [
             [
-              22.171230393330021,
+              22.171230393329544,
               58.586010677922232,
-              32.059844240276874,
+              32.059844240276362,
               63.145805536313922
             ]
           ],
@@ -3032,30 +3134,30 @@ Content-Type: application/json
           {
             "bottomleft" : 
             [
-              22.802675953464639,
-              58.592745549555239
+              22.802675953464224,
+              58.592745549555204
             ],
             "bottomright" : 
             [
-              31.398431641226907,
+              31.398431641226463,
               58.586010677922232
             ],
             "topleft" : 
             [
-              22.171230393330021,
-              63.063504718089298
+              22.171230393329544,
+              63.063504718089284
             ],
             "topright" : 
             [
-              32.059844240276874,
+              32.059844240276362,
               63.055419566735665
             ]
           },
           "height" : 999,
           "resolution_km" : 
           [
-            0.5005004994774257,
-            0.50050050055008299
+            0.50050049947742414,
+            0.50050050055008211
           ],
           "width" : 999,
           "wkt" : "PROJCS[\"unknown\",GEOGCS[\"unknown\",DATUM[\"Unknown based on WGS 84 ellipsoid\",SPHEROID[\"WGS 84\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",27],PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",500000],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]"
@@ -3103,10 +3205,10 @@ Content-Type: application/json
           "bbox" : 
           [
             [
-              6.6872835868441776,
-              55.935452622606903,
-              43.115804455152741,
-              72.855020188536514
+              6.6872835868403335,
+              55.93545262260686,
+              43.115804455150041,
+              72.85502018853667
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -3137,30 +3239,30 @@ Content-Type: application/json
           {
             "bottomleft" : 
             [
-              15.824723496833615,
-              55.935452622606903
+              15.824723496831421,
+              55.93545262260686
             ],
             "bottomright" : 
             [
-              35.76622328985269,
-              56.132142337653008
+              35.766223289851126,
+              56.132142337653278
             ],
             "topleft" : 
             [
-              6.6872835868441776,
-              71.790339028628935
+              6.6872835868403335,
+              71.790339028628651
             ],
             "topright" : 
             [
-              43.115804455152741,
-              72.196788753449724
+              43.115804455150041,
+              72.196788753450122
             ]
           },
           "height" : 7316,
           "resolution_km" : 
           [
-            0.25000401887358348,
-            0.2500139839308651
+            0.25000401887359081,
+            0.25001398393086494
           ],
           "width" : 4963,
           "wkt" : "PROJCS[\"unknown\",GEOGCS[\"unknown\",DATUM[\"Unknown based on WGS 84 ellipsoid\",SPHEROID[\"WGS 84\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",27],PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",500000],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]"
@@ -3208,10 +3310,10 @@ Content-Type: application/json
           "bbox" : 
           [
             [
-              10.234734292014149,
+              10.234734292010955,
               56.757261097375292,
-              37.353115408810162,
-              71.266923128018604
+              37.353115408808421,
+              71.266923128018675
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -3242,30 +3344,30 @@ Content-Type: application/json
           {
             "bottomleft" : 
             [
-              16.875436423477616,
+              16.875436423475609,
               56.757261097375292
             ],
             "bottomright" : 
             [
-              33.180392045578529,
-              57.016427495239249
+              33.180392045577477,
+              57.016427495239483
             ],
             "topleft" : 
             [
-              10.234734292014149,
-              70.496332011849958
+              10.234734292010955,
+              70.496332011849731
             ],
             "topright" : 
             [
-              37.353115408810162,
-              70.97879673057345
+              37.353115408808421,
+              70.978796730573649
             ]
           },
           "height" : 1345,
           "resolution_km" : 
           [
-            1.1692930568409372,
-            1.1688701637539542
+            1.1692930568410023,
+            1.168870163753946
           ],
           "width" : 850,
           "wkt" : "PROJCS[\"unknown\",GEOGCS[\"unknown\",DATUM[\"Unknown based on WGS 84 ellipsoid\",SPHEROID[\"WGS 84\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0,AUTHORITY[\"EPSG\",\"8901\"]],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",0],PARAMETER[\"central_meridian\",27],PARAMETER[\"scale_factor\",0.9996],PARAMETER[\"false_easting\",500000],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]"

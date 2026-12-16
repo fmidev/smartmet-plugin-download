@@ -563,6 +563,7 @@ class DataStreamer : public Spine::HTTP::ContentStreamer
                                                const char *attr,
                                                const std::string &crs);
   void setRotatedPole(const char *p4Extension, const std::string &crs);
+  void regLLToRotatedLL(size_t count, double *lons, double *lats) const;
   void regLLToGridRotatedCoords(const QueryServer::Query &gridQuery);
   void getGridOrigo(const QueryServer::Query &gridQuery);
   bool setDataTimes(const QueryServer::Query &gridQuery);
