@@ -1,0 +1,12 @@
+#!/bin/bash
+#
+# Grid geometry dumper for NetCDF: the header and the coordinate variables without the WKT of
+# the coordinate reference system. The WKT of an EPSG code comes from the PROJ database and
+# changes when the database is updated.
+
+if [ \( $# -ne 1 \) -o \( ! -s $1 \) ]; then
+  echo $0: args: file expected
+  exit 1
+fi
+
+ncdump -c $1 | grep -v "crs:crs_wkt"

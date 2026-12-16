@@ -13,6 +13,7 @@
 #include <engines/grid/Engine.h>
 #include <engines/grid/MappingDetails.h>
 #include <engines/querydata/Model.h>
+#include <fmt/format.h>
 #include <gis/OGRSpatialReferenceFactory.h>
 #include <gis/ProjInfo.h>
 #include <gis/SpatialReference.h>
@@ -4925,18 +4926,21 @@ void DataStreamer::setGridQueryBBox(QueryServer::Query& gridQuery, bool nativeAr
 
   if (projectedTarget && itsGridMetaData.targetBBox)
   {
+    // Note: the coordinates must be passed on with their full precision, Fmi::to_string would
+    // round them to six significant digits (metres to tens of metres)
     const auto& tb = *itsGridMetaData.targetBBox;
-    string bbox = Fmi::to_string(tb.bottomLeft.X()) + "," + Fmi::to_string(tb.bottomLeft.Y()) +
-                  "," + Fmi::to_string(tb.topRight.X()) + "," + Fmi::to_string(tb.topRight.Y());
+    string bbox = fmt::format(
+        "{},{},{},{}", tb.bottomLeft.X(), tb.bottomLeft.Y(), tb.topRight.X(), tb.topRight.Y());
 
     gridQuery.mAttributeList.addAttribute("grid.bbox", bbox);
   }
   else if (itsReqParams.bboxRect)
   {
-    string bbox = Fmi::to_string((*itsReqParams.bboxRect)[0].first) + "," +
-                  Fmi::to_string((*itsReqParams.bboxRect)[0].second) + "," +
-                  Fmi::to_string((*itsReqParams.bboxRect)[1].first) + "," +
-                  Fmi::to_string((*itsReqParams.bboxRect)[1].second);
+    string bbox = fmt::format("{},{},{},{}",
+                              (*itsReqParams.bboxRect)[0].first,
+                              (*itsReqParams.bboxRect)[0].second,
+                              (*itsReqParams.bboxRect)[1].first,
+                              (*itsReqParams.bboxRect)[1].second);
 
     if ((fabs((*itsReqParams.bboxRect)[0].first) <= 360) &&
         (fabs((*itsReqParams.bboxRect)[0].second) <= 180) &&
@@ -4948,10 +4952,10 @@ void DataStreamer::setGridQueryBBox(QueryServer::Query& gridQuery, bool nativeAr
   }
   else if (itsReqParams.gridCenterLL)
   {
-    string gridCenter = Fmi::to_string((*itsReqParams.gridCenterLL)[0].first) + "," +
-                        Fmi::to_string((*itsReqParams.gridCenterLL)[0].second);
-    string gridMetricWidth = Fmi::to_string((*itsReqParams.gridCenterLL)[1].first);
-    string gridMetricHeight = Fmi::to_string((*itsReqParams.gridCenterLL)[1].second);
+    string gridCenter = fmt::format(
+        "{},{}", (*itsReqParams.gridCenterLL)[0].first, (*itsReqParams.gridCenterLL)[0].second);
+    string gridMetricWidth = fmt::format("{}", (*itsReqParams.gridCenterLL)[1].first);
+    string gridMetricHeight = fmt::format("{}", (*itsReqParams.gridCenterLL)[1].second);
 
     gridQuery.mAttributeList.addAttribute("grid.center", gridCenter);
     gridQuery.mAttributeList.addAttribute("grid.metricWidth", gridMetricWidth);
@@ -5463,7 +5467,7 @@ T::GridProjection DataStreamer::getProjectedGridProjection(const OGRSpatialRefer
   }
 
   if (*p4Extension)
-    throw Fmi::Exception(BCP, "Unḱnown grid crs proj4 extension: " + string(p4Extension));
+    throw Fmi::Exception(BCP, "Unknown grid crs proj4 extension: " + string(p4Extension));
   else if (EQUAL(projection, SRS_PT_POLAR_STEREOGRAPHIC))
     return T::GridProjectionValue::PolarStereographic;
   else if (EQUAL(projection, SRS_PT_LAMBERT_CONFORMAL_CONIC_1SP))
@@ -5689,9 +5693,6 @@ void DataStreamer::getGridBBox()
     OGREnvelope psEnvelope;
     exterior.getEnvelope(&psEnvelope);
 
-    string bboxStr = Fmi::to_string(psEnvelope.MinX) + "," + Fmi::to_string(psEnvelope.MinY) + "," +
-                     Fmi::to_string(psEnvelope.MaxX) + "," + Fmi::to_string(psEnvelope.MaxY);
-
     itsGridMetaData.targetBBox = BBoxCorners(NFmiPoint(psEnvelope.MinX, psEnvelope.MinY),
                                              NFmiPoint(psEnvelope.MaxX, psEnvelope.MaxY));
 
@@ -5714,8 +5715,8 @@ void DataStreamer::getGridBBox()
         throw Fmi::Exception(BCP, "Failed to transform bbox to llbbox: " + itsReqParams.projection);
     }
 
-    bboxStr = Fmi::to_string(lon[0]) + "," + Fmi::to_string(lat[0]) + "," + Fmi::to_string(lon[1]) +
-              "," + Fmi::to_string(lat[1]);
+    // The bounding box with its full precision, it must be equal to itsRegBoundingBox
+    string bboxStr = fmt::format("{},{},{},{}", lon[0], lat[0], lon[1], lat[1]);
 
     itsReqParams.bboxRect = nPairsOfValues<double>(bboxStr, "bboxstr", 2);
 
