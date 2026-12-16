@@ -1,0 +1,1 @@
+GET	/download?param=T-K:NS_LCC:6010:0:0:0&starttime=20260101T180000&timesteps=1&source=grid&format=grib1 HTTP/1.0

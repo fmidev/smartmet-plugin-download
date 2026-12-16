@@ -1,0 +1,6 @@
+# Geometries of the test grids stored from north to south (+x-y) in extra/north_to_south,
+# see extra/north_to_south/make_grids.cpp. The first point of each grid is its top left corner.
+#
+2;5205;TEST_RLL_NS;41;31;10.000000;3.750000;0.250000;0.250000;+x-y;0;-30;0,Rotated latlon, north to south scanning;
+9;5930;TEST_PST_NS;41;31;3.373446;60.146257;20000;20000;+x-y;20;60.0;Polar stereographic, north to south scanning;
+10;6010;TEST_LCC_NS;41;31;6.774311;61.342818;20000;20000;+x-y;15;63.3;63.3;0;-90;63.3;Lambert conformal, north to south scanning;

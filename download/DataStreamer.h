@@ -170,6 +170,12 @@ class DataStreamer : public Spine::HTTP::ContentStreamer
   std::list<int> itsSortedDataLevels;  // Levels in source data order (order needed for qd -output)
 
   BBoxCorners itsBoundingBox;               // Target projection latlon bounding box
+
+  // Transformation from regular latlon coordinates to the crs of the grid data
+  std::unique_ptr<OGRCoordinateTransformation, void (*)(OGRCoordinateTransformation *)>
+      itsRegLLToGridCrs{nullptr, OGRCoordinateTransformation::DestroyCT};
+  std::string itsRegLLToGridCrsName;        // The crs of the transformation
+
   Fmi::CoordinateMatrix itsSrcLatLons;      // Source grid latlons
   Fmi::CoordinateMatrix itsTargetLatLons;   // Target grid latlons
   Fmi::CoordinateMatrix itsTargetWorldXYs;  // Target grid projected coordinates
@@ -563,7 +569,7 @@ class DataStreamer : public Spine::HTTP::ContentStreamer
                                                const char *attr,
                                                const std::string &crs);
   void setRotatedPole(const char *p4Extension, const std::string &crs);
-  void regLLToRotatedLL(size_t count, double *lons, double *lats) const;
+  void regLLToGridCrs(size_t count, double *x, double *y);
   void regLLToGridRotatedCoords(const QueryServer::Query &gridQuery);
   void getGridOrigo(const QueryServer::Query &gridQuery);
   bool setDataTimes(const QueryServer::Query &gridQuery);

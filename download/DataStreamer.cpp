@@ -5788,50 +5788,64 @@ void DataStreamer::getGridBBoxFromUserBBox()
 
 // ----------------------------------------------------------------------
 /*!
- * \brief Transform regular latlon coords to the rotated latlon coords of the grid
+ * \brief Transform regular latlon coords to the coords of the crs of the grid data:
+ *        to rotated latlon coords, or to the coords of a projected crs
  *
- * Note: the regular latlon crs is created from the spheroid of the rotated latlon crs.
+ * Note: the regular latlon crs of a rotated latlon crs is created from its spheroid.
  *       OGRSpatialReference::CopyGeogCSFrom would copy the rotated crs itself since it
  *       is a (derived) geographic crs too, and the transformation would do nothing.
  */
 // ----------------------------------------------------------------------
 
-void DataStreamer::regLLToRotatedLL(size_t count, double* lons, double* lats) const
+void DataStreamer::regLLToGridCrs(size_t count, double* x, double* y)
 {
   try
   {
-    auto* rotLLSRS = itsResources.getGeometrySRS();
+    // The grids of a query usually have the same crs; the transformation is created once
 
-    if ((!rotLLSRS) || (!rotLLSRS->IsDerivedGeographic()))
-      throw Fmi::Exception(BCP, "The crs of the grid is not rotated latlon");
+    if ((!itsRegLLToGridCrs) || (itsRegLLToGridCrsName != itsGridMetaData.crs))
+    {
+      auto* gridSRS = itsResources.getGeometrySRS();
 
-    rotLLSRS->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
+      if (!gridSRS)
+        throw Fmi::Exception(BCP, "The crs of the grid is not set");
 
-    OGRSpatialReference regLLSRS;
+      OGRSpatialReference regLLSRS;
+      OGRErr err = OGRERR_NONE;
 
-    if (regLLSRS.SetGeogCS("UNKNOWN",
-                           "UNKNOWN",
-                           "UNKNOWN",
-                           rotLLSRS->GetSemiMajor(),
-                           rotLLSRS->GetInvFlattening()) != OGRERR_NONE)
-      throw Fmi::Exception(BCP, "Failed to create the regular latlon crs of the rotated crs")
-          .addParameter("GDAL error", CPLGetLastErrorMsg());
+      if (gridSRS->IsProjected())
+        err = regLLSRS.CopyGeogCSFrom(gridSRS);
+      else if (gridSRS->IsDerivedGeographic())
+        err = regLLSRS.SetGeogCS("UNKNOWN",
+                                 "UNKNOWN",
+                                 "UNKNOWN",
+                                 gridSRS->GetSemiMajor(),
+                                 gridSRS->GetInvFlattening());
+      else
+        throw Fmi::Exception(BCP, "The crs of the grid is neither rotated latlon nor projected");
 
-    regLLSRS.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
+      if (err != OGRERR_NONE)
+        throw Fmi::Exception(BCP, "Failed to create the regular latlon crs of the grid crs")
+            .addParameter("GDAL error", CPLGetLastErrorMsg());
 
-    std::unique_ptr<OGRCoordinateTransformation, void (*)(OGRCoordinateTransformation*)> ct(
-        OGRCreateCoordinateTransformation(&regLLSRS, rotLLSRS),
-        OGRCoordinateTransformation::DestroyCT);
+      gridSRS->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
+      regLLSRS.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
 
-    if (!ct)
-      throw Fmi::Exception(BCP, "Failed to create transformation from regular latlon to rotated")
-          .addParameter("GDAL error", CPLGetLastErrorMsg());
+      itsRegLLToGridCrs.reset(OGRCreateCoordinateTransformation(&regLLSRS, gridSRS));
+
+      if (!itsRegLLToGridCrs)
+        throw Fmi::Exception(BCP,
+                             "Failed to create transformation from regular latlon to the grid crs")
+            .addParameter("GDAL error", CPLGetLastErrorMsg());
+
+      itsRegLLToGridCrsName = itsGridMetaData.crs;
+    }
 
     std::vector<int> success(count, 0);
 
-    if ((!ct->Transform(count, lons, lats, nullptr, success.data())) ||
+    if ((!itsRegLLToGridCrs->Transform(count, x, y, nullptr, success.data())) ||
         (std::find(success.begin(), success.end(), 0) != success.end()))
-      throw Fmi::Exception(BCP, "Failed to transform regular latlon coords to rotated");
+      throw Fmi::Exception(BCP, "Failed to transform regular latlon coords to the grid crs");
   }
   catch (...)
   {
@@ -5871,7 +5885,7 @@ void DataStreamer::regLLToGridRotatedCoords(const QueryServer::Query& gridQuery)
       rotLat++;
     }
 
-    regLLToRotatedLL(coords.size(), rotLons, rotLats);
+    regLLToGridCrs(coords.size(), rotLons, rotLats);
   }
   catch (...)
   {
@@ -6019,9 +6033,8 @@ bool DataStreamer::setDataTimes(const QueryServer::Query& gridQuery)
 
 void DataStreamer::getGridQueryBBox(const QueryServer::Query& gridQuery)
 {
-  // Note: grid.crop.llbox is assumed to reflect source grid y -axis direction and
-  //       grib.llbox corners are assumed to have increasing latitude order regardless
-  //       of source grid y -axis direction
+  // Note: the corners are the first and the last point of the returned grid (grid.llbox),
+  //       or of the area cropped from the source grid (grid.crop.llbox)
 
   string bboxStr;
 
@@ -6049,32 +6062,44 @@ void DataStreamer::getGridQueryBBox(const QueryServer::Query& gridQuery)
   if (!bbox)
     throw Fmi::Exception(BCP, string(attr) + " is empty in query result");
 
-  // Take y -axis direction into account when setting bbox (reverse x -axis is not supported)
-  //
-  // The corners of a latlon grid are not swapped: they are the first and the last point of the
-  // returned grid whatever the y -axis direction of the source grid is, and swapping them
-  // would swap the longitudes too
+  // The rows of the grid run from the first corner to the last one whatever the y -axis
+  // direction of the source grid is: a grid stored from north to south is returned from south
+  // to north when it is fetched with its own geometry or into a bounding box, and from north
+  // to south when an area is cropped from it. The corners are thus not swapped by the y -axis
+  // direction of the source grid, which would swap their longitudes too (reverse x -axis is
+  // not supported).
 
-  bool swapCorners = ((itsGridOrigo == kTopLeft) && (!itsCropping.crop) &&
-                      (itsGridMetaData.projType != T::GridProjectionValue::LatLon));
-  auto BL = (swapCorners ? TOPRIGHT : BOTTOMLEFT);
-  auto TR = (swapCorners ? BOTTOMLEFT : TOPRIGHT);
-  auto bb = BBoxCorners(NFmiPoint((*bbox)[BL].first, (*bbox)[BL].second),
-                        NFmiPoint((*bbox)[TR].first, (*bbox)[TR].second));
+  auto bb = BBoxCorners(NFmiPoint((*bbox)[BOTTOMLEFT].first, (*bbox)[BOTTOMLEFT].second),
+                        NFmiPoint((*bbox)[TOPRIGHT].first, (*bbox)[TOPRIGHT].second));
 
-  if (itsGridMetaData.projType != T::GridProjectionValue::RotatedLatLon)
+  double x[] = {bb.bottomLeft.X(), bb.topRight.X()};
+  double y[] = {bb.bottomLeft.Y(), bb.topRight.Y()};
+
+  if (itsGridMetaData.projType == T::GridProjectionValue::LatLon)
     itsBoundingBox = bb;
-  else
+  else if (itsGridMetaData.projType == T::GridProjectionValue::RotatedLatLon)
   {
     // The corners are regular latlon coordinates, the grid is described with rotated ones
 
-    double lon[] = {bb.bottomLeft.X(), bb.topRight.X()};
-    double lat[] = {bb.bottomLeft.Y(), bb.topRight.Y()};
+    regLLToGridCrs(2, x, y);
 
-    regLLToRotatedLL(2, lon, lat);
-
-    itsGridMetaData.targetBBox = BBoxCorners(NFmiPoint(lon[0], lat[0]), NFmiPoint(lon[1], lat[1]));
+    itsGridMetaData.targetBBox = BBoxCorners(NFmiPoint(x[0], y[0]), NFmiPoint(x[1], y[1]));
   }
+  else
+  {
+    itsBoundingBox = bb;
+
+    regLLToGridCrs(2, x, y);
+  }
+
+  // The y -axis direction of the grid is the direction of the returned rows
+
+  bool iNegative = ((itsGridOrigo == kTopRight) || (itsGridOrigo == kBottomRight));
+
+  if (y[0] < y[1])
+    itsGridOrigo = (iNegative ? kBottomRight : kBottomLeft);
+  else
+    itsGridOrigo = (iNegative ? kTopRight : kTopLeft);
 }
 
 // ----------------------------------------------------------------------

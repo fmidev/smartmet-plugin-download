@@ -7,10 +7,32 @@
 #
 # The first and the last grid point of a rotated latlon grid are rotated coordinates. Its grid
 # points are not listed, since it depends on the version of ecCodes whether they are rotated.
+#
+# For a projected grid the size of the grid and of its cells, the scanning direction of the rows
+# and the first grid point are listed. The first and the last grid point are listed as ecCodes
+# calculates them when the rows are stored from south to north: ecCodes places the rows of a
+# projected grid northwards from the first grid point also when they are stored from north to
+# south.
 
 if [ \( $# -ne 1 \) -o \( ! -s $1 \) ]; then
   echo $0: args: file expected
   exit 1
+fi
+
+type=$(grib_get -w count=1 -p gridType $1)
+
+if [ "$type" != "regular_ll" -a "$type" != "rotated_ll" ]; then
+  grib_get -w count=1 -p gridType,Nx,Ny,DxInMetres,DyInMetres,jScansPositively $1
+  grib_get -w count=1 -p latitudeOfFirstGridPointInDegrees,longitudeOfFirstGridPointInDegrees $1
+
+  if [ "$(grib_get -w count=1 -p jScansPositively $1)" = "1" ]; then
+    grib_get_data -w count=1 -m missing $1 |
+      awk '
+        NR == 2 { print "first grid point:", $1, $2 }
+        END { print "last grid point:", $1, $2 }'
+  fi
+
+  exit 0
 fi
 
 grib_get -w count=1 -p gridType,Ni,Nj,ijDirectionIncrementGiven,iDirectionIncrement,jDirectionIncrement $1

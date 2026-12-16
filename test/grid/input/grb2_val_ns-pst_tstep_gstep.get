@@ -1,0 +1,1 @@
+GET	/download?param=T-K:NS_PST:5930:0:0:0&starttime=20260101T180000&timesteps=1&source=grid&format=grib2&gridstep=3,2 HTTP/1.0
