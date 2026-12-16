@@ -224,3 +224,22 @@ void gset(grib_handle *g, const char *name, const std::string &value)
     throw Fmi::Exception::Trace(BCP, "Operation failed!");
   }
 }
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Set a key to the missing value
+ */
+// ----------------------------------------------------------------------
+
+void gset_missing(grib_handle *g, const char *name)
+{
+  try
+  {
+    if (grib_set_missing(g, name))
+      throw Fmi::Exception(BCP, "Failed to set '" + std::string(name) + "' missing!");
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}

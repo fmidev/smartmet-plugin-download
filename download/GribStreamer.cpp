@@ -281,6 +281,55 @@ void GribStreamer::setShapeOfTheEarth(const NFmiArea *area)
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Set the increments of a grib latlon or rotated latlon grid
+ *
+ * GRIB1 stores the increments in millidegrees. An increment which is not
+ * a multiple of a millidegree would be rounded, and the grid points
+ * calculated with it would drift further from their true positions on every
+ * row or column: by 5 kilometers in 150 rows. Such increments are marked as
+ * not given. The grid points are then calculated from the first and the last
+ * one, which is as accurate as the coordinates of GRIB1 are.
+ */
+// ----------------------------------------------------------------------
+
+void GribStreamer::setLatlonIncrementsToGrib(double gridCellWidthInDegrees,
+                                             double gridCellHeightInDegrees) const
+{
+  try
+  {
+    if (itsGrib1Flag)
+    {
+      // The accuracy of the coordinates of the first and the last grid point in degrees
+      const double accuracy = 0.0005;
+
+      // How far the last grid point would be from its true position with the rounded increment
+      const auto drift = [](double increment, size_t count)
+      { return (count - 1) * fabs(increment - (round(increment * 1000) / 1000)); };
+
+      if ((drift(gridCellWidthInDegrees, itsNX) > accuracy) ||
+          (drift(gridCellHeightInDegrees, itsNY) > accuracy))
+      {
+        gset(itsGribHandle, "ijDirectionIncrementGiven", 0L);
+        gset_missing(itsGribHandle, "iDirectionIncrement");
+        gset_missing(itsGribHandle, "jDirectionIncrement");
+
+        return;
+      }
+
+      gset(itsGribHandle, "ijDirectionIncrementGiven", 1L);
+    }
+
+    gset(itsGribHandle, "iDirectionIncrementInDegrees", gridCellWidthInDegrees);
+    gset(itsGribHandle, "jDirectionIncrementInDegrees", gridCellHeightInDegrees);
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Set grib latlon projection metadata
  */
 // ----------------------------------------------------------------------
@@ -374,8 +423,7 @@ void GribStreamer::setLatlonGeometryToGrib() const
     gset(itsGribHandle, "jScansPositively", jPositive);
     gset(itsGribHandle, "iScansNegatively", iNegative);
 
-    gset(itsGribHandle, "iDirectionIncrementInDegrees", gridCellWidthInDegrees);
-    gset(itsGribHandle, "jDirectionIncrementInDegrees", gridCellHeightInDegrees);
+    setLatlonIncrementsToGrib(gridCellWidthInDegrees, gridCellHeightInDegrees);
 
     // DUMP(itsGribHandle, "geography");
   }
@@ -483,8 +531,7 @@ void GribStreamer::setRotatedLatlonGeometryToGrib(const NFmiArea *area)
     gset(itsGribHandle, "jScansPositively", jPositive);
     gset(itsGribHandle, "iScansNegatively", iNegative);
 
-    gset(itsGribHandle, "iDirectionIncrementInDegrees", gridCellWidthInDegrees);
-    gset(itsGribHandle, "jDirectionIncrementInDegrees", gridCellHeightInDegrees);
+    setLatlonIncrementsToGrib(gridCellWidthInDegrees, gridCellHeightInDegrees);
 
     // DUMP(itsGribHandle, "geography");
   }

@@ -1,0 +1,23 @@
+#!/bin/bash
+#
+# Grid geometry dumper for GRIB1: the grid description of the first message, and a grid point
+# of the first row, of the next to last row and of the last row as ecCodes calculates them from
+# the description. ecCodes takes the last row from the last grid point given, the other rows
+# show whether the increments given fit the first and the last grid point.
+
+if [ \( $# -ne 1 \) -o \( ! -s $1 \) ]; then
+  echo $0: args: file expected
+  exit 1
+fi
+
+grib_get -w count=1 -p gridType,Ni,Nj,ijDirectionIncrementGiven,iDirectionIncrement,jDirectionIncrement $1
+grib_get -w count=1 -p latitudeOfFirstGridPointInDegrees,longitudeOfFirstGridPointInDegrees,latitudeOfLastGridPointInDegrees,longitudeOfLastGridPointInDegrees $1
+
+ni=$(grib_get -w count=1 -p Ni $1)
+nj=$(grib_get -w count=1 -p Nj $1)
+
+grib_get_data -w count=1 -m missing $1 |
+  awk -v n=$((ni * (nj - 1) + 1)) '
+    NR == 2 { print "first grid point:", $1, $2 }
+    NR == n { print "last grid point of the next to last row:", $1, $2 }
+    END { print "last grid point:", $1, $2 }'

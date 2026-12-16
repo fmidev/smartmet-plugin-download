@@ -24,3 +24,4 @@ void gset(grib_handle* g, const char* name, unsigned long value);
 void gset(grib_handle* g, const char* name, int value);
 void gset(grib_handle* g, const char* name, const char* value);
 void gset(grib_handle* g, const char* name, const std::string& value);
+void gset_missing(grib_handle* g, const char* name);

@@ -88,6 +88,8 @@ class GribStreamer : public DataStreamer
 
   void setShapeOfTheEarth(const NFmiArea *area = nullptr);
 
+  void setLatlonIncrementsToGrib(double gridCellWidthInDegrees,
+                                 double gridCellHeightInDegrees) const;
   void setLatlonGeometryToGrib() const;
   void setRotatedLatlonGeometryToGrib(const NFmiArea *area = nullptr);
   void setStereographicGeometryToGrib(const NFmiArea *area = nullptr) const;
