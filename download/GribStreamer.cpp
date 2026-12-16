@@ -358,19 +358,6 @@ void GribStreamer::setLatlonGeometryToGrib() const
 
     scanningDirections(iNegative, jPositive);
 
-    if ((!gridContent) && (!itsCropping.cropped) && itsReqParams.gridStepXY &&
-        (itsReqGridSizeX > 1) && (itsReqGridSizeY > 1))
-    {
-      // The last point of a stepped grid is the last stepped point, which is the last point
-      // of the unstepped grid only if the step divides the number of grid cells
-
-      const double xStep = (*(itsReqParams.gridStepXY))[0].first;
-      const double yStep = (*(itsReqParams.gridStepXY))[0].second;
-
-      trLon = trLon2 = blLon + (((itsNX - 1) * xStep) * (trLon - blLon)) / (itsReqGridSizeX - 1);
-      trLat = blLat + (((itsNY - 1) * yStep) * (trLat - blLat)) / (itsReqGridSizeY - 1);
-    }
-
     if (gridContent)
     {
       if ((blLon < 0.0) && (fabs(blLon) < 1.0) && (trLon == 0.0))
@@ -407,6 +394,21 @@ void GribStreamer::setLatlonGeometryToGrib() const
       }
 
       jPositive = (blLat < trLat);
+    }
+
+    if ((!itsCropping.cropped) && itsReqParams.gridStepXY && (itsReqGridSizeX > 1) &&
+        (itsReqGridSizeY > 1))
+    {
+      // The last point of a stepped grid is the last stepped point, which is the last point
+      // of the unstepped grid only if the step divides the number of grid cells
+
+      const double xStep = (*(itsReqParams.gridStepXY))[0].first;
+      const double yStep = (*(itsReqParams.gridStepXY))[0].second;
+      const bool wrapped = (trLon2 != trLon);
+
+      trLon2 = blLon + (((itsNX - 1) * xStep) * (trLon2 - blLon)) / (itsReqGridSizeX - 1);
+      trLon = ((wrapped && (trLon2 > 180)) ? (trLon2 - 360) : trLon2);
+      trLat = blLat + (((itsNY - 1) * yStep) * (trLat - blLat)) / (itsReqGridSizeY - 1);
     }
 
     gset(itsGribHandle, "longitudeOfFirstGridPointInDegrees", blLon);
@@ -505,6 +507,22 @@ void GribStreamer::setRotatedLatlonGeometryToGrib(const NFmiArea *area)
     if (slon)
       throw Fmi::Exception(
           BCP, "GRIB does not support rotated latlon areas where longitude is also rotated");
+
+    if ((!itsCropping.cropped) && itsReqParams.gridStepXY && (itsReqGridSizeX > 1) &&
+        (itsReqGridSizeY > 1))
+    {
+      // The last point of a stepped grid is the last stepped point, which is the last point
+      // of the unstepped grid only if the step divides the number of grid cells
+
+      const double xStep = (*(itsReqParams.gridStepXY))[0].first;
+      const double yStep = (*(itsReqParams.gridStepXY))[0].second;
+      const auto& bl = rotLLBBox.bottomLeft;
+      const auto& tr = rotLLBBox.topRight;
+
+      rotLLBBox.topRight =
+          NFmiPoint(bl.X() + (((itsNX - 1) * xStep) * (tr.X() - bl.X())) / (itsReqGridSizeX - 1),
+                    bl.Y() + (((itsNY - 1) * yStep) * (tr.Y() - bl.Y())) / (itsReqGridSizeY - 1));
+    }
 
     gset(itsGribHandle, "typeOfGrid", "rotated_ll");
 
