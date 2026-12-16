@@ -1,0 +1,52 @@
+netcdf nc_geomdeg_ec-world_tstep_gsize_bbox_antimeridian {
+dimensions:
+	time = 1 ;
+	lat = 40 ;
+	lon = 40 ;
+variables:
+	int time(time) ;
+		time:long_name = "time" ;
+		time:calendar = "gregorian" ;
+		time:units = "hours since 2015-03-13 12:00:00" ;
+	short crs ;
+		crs:grid_mapping_name = "latitude_longitude" ;
+		crs:earth_radius = 6367470. ;
+	float lat(lat) ;
+		lat:standard_name = "latitude" ;
+		lat:units = "degrees_north" ;
+		lat:axis = "Lat" ;
+		lat:long_name = "latitude" ;
+	float lon(lon) ;
+		lon:standard_name = "longitude" ;
+		lon:units = "degrees_east" ;
+		lon:axis = "Lon" ;
+		lon:long_name = "longitude" ;
+	float air_temperature_1(time, lat, lon) ;
+		air_temperature_1:units = "K" ;
+		air_temperature_1:_FillValue = 9999.f ;
+		air_temperature_1:missing_value = 9999.f ;
+		air_temperature_1:grid_mapping = "crs" ;
+		air_temperature_1:standard_name = "air_temperature" ;
+		air_temperature_1:long_name = "Temperature" ;
+
+// global attributes:
+		:Conventions = "CF-1.6" ;
+		:title = "<title>" ;
+		:institution = "fmi.fi" ;
+		:source = "<producer>" ;
+data:
+
+ time = 0 ;
+
+ lat = 55, 55.385, 55.769, 56.154, 56.538, 56.923, 57.308, 57.692, 58.077, 
+    58.462, 58.846, 59.231, 59.615, 60, 60.385, 60.769, 61.154, 61.538, 
+    61.923, 62.308, 62.692, 63.077, 63.462, 63.846, 64.231, 64.615, 65, 
+    65.385, 65.769, 66.154, 66.538, 66.923, 67.308, 67.692, 68.077, 68.462, 
+    68.846, 69.231, 69.615, 70 ;
+
+ lon = 170, 170.51, 171.03, 171.54, 172.05, 172.56, 173.08, 173.59, 174.1, 
+    174.62, 175.13, 175.64, 176.15, 176.67, 177.18, 177.69, 178.21, 178.72, 
+    179.23, 179.74, -179.74, -179.23, -178.72, -178.21, -177.69, -177.18, 
+    -176.67, -176.15, -175.64, -175.13, -174.62, -174.1, -173.59, -173.08, 
+    -172.56, -172.05, -171.54, -171.03, -170.51, -170 ;
+}

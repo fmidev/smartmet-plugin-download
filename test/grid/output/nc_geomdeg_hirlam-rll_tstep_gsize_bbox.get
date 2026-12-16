@@ -1,0 +1,53 @@
+netcdf nc_geomdeg_hirlam-rll_tstep_gsize_bbox {
+dimensions:
+	time = 1 ;
+	lat = 40 ;
+	lon = 30 ;
+variables:
+	int time(time) ;
+		time:long_name = "time" ;
+		time:calendar = "gregorian" ;
+		time:units = "hours since 2013-03-18 06:00:00" ;
+	short crs ;
+		crs:grid_mapping_name = "rotated_latitude_longitude" ;
+		crs:grid_north_pole_latitude = 30. ;
+		crs:grid_north_pole_longitude = 180. ;
+		crs:earth_radius = 6367470. ;
+	float lat(lat) ;
+		lat:standard_name = "grid_latitude" ;
+		lat:units = "degrees" ;
+		lat:axis = "Lat" ;
+		lat:long_name = "latitude" ;
+	float lon(lon) ;
+		lon:standard_name = "grid_longitude" ;
+		lon:units = "degrees" ;
+		lon:axis = "Lon" ;
+		lon:long_name = "longitude" ;
+	float air_temperature_1(time, lat, lon) ;
+		air_temperature_1:units = "K" ;
+		air_temperature_1:_FillValue = 9999.f ;
+		air_temperature_1:missing_value = 9999.f ;
+		air_temperature_1:grid_mapping = "crs" ;
+		air_temperature_1:standard_name = "air_temperature" ;
+		air_temperature_1:long_name = "Temperature" ;
+
+// global attributes:
+		:Conventions = "CF-1.6" ;
+		:title = "<title>" ;
+		:institution = "fmi.fi" ;
+		:source = "<producer>" ;
+data:
+
+ time = 0 ;
+
+ lat = 1.4964, 1.6587, 1.8211, 1.9834, 2.1457, 2.3081, 2.4704, 2.6327, 
+    2.7951, 2.9574, 3.1197, 3.2821, 3.4444, 3.6067, 3.7691, 3.9314, 4.0937, 
+    4.2561, 4.4184, 4.5807, 4.7431, 4.9054, 5.0678, 5.2301, 5.3924, 5.5548, 
+    5.7171, 5.8794, 6.0418, 6.2041, 6.3664, 6.5288, 6.6911, 6.8534, 7.0158, 
+    7.1781, 7.3404, 7.5028, 7.6651, 7.8274 ;
+
+ lon = 9.8499, 9.935, 10.02, 10.105, 10.19, 10.275, 10.36, 10.445, 10.53, 
+    10.615, 10.7, 10.785, 10.87, 10.955, 11.04, 11.125, 11.21, 11.295, 11.38, 
+    11.465, 11.55, 11.635, 11.72, 11.805, 11.89, 11.976, 12.061, 12.146, 
+    12.231, 12.316 ;
+}

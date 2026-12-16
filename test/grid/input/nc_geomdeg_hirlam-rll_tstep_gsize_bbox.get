@@ -1,0 +1,1 @@
+GET	/download?param=T-K:HIRLAM:5201:0:0:0&starttime=20130318T060000&timesteps=1&source=grid&format=netcdf&gridsize=30,40&bbox=20,60,30,65 HTTP/1.0

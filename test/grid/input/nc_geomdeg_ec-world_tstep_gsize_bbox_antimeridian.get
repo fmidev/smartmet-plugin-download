@@ -1,0 +1,1 @@
+GET	/download?param=T-K:ECMWF_MAAILMA_PINTA.GRIB:5100:0:0:0&starttime=20150313T120000&timesteps=1&source=grid&format=netcdf&bbox=170,55,190,70&gridsize=40,40 HTTP/1.0
