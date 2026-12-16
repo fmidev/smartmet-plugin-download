@@ -1,0 +1,1 @@
+GET	/download?param=LC-0TO1:QDTOOLS_LL:5204:1:0:1&starttime=data&origintime=20190606T1800&timestep=60&source=grid&format=grib1&bbox=10,50,40,72 HTTP/1.0
