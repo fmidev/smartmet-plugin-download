@@ -26,6 +26,7 @@
 #include <engines/querydata/Envelope.h>
 #include <engines/querydata/MetaData.h>
 #include <engines/querydata/MetaQueryOptions.h>
+#include <fmt/format.h>
 #include <gis/ProjInfo.h>
 #include <grid-files/common/Coordinate.h>
 #include <json/version.h>
@@ -591,17 +592,17 @@ std::optional<string> newbaseProjection(const Fmi::ProjInfo &projInfo, const str
     return "latlon";
   if ((name == "merc") && (lon0 == 0) && (latts == 0))
     return "mercator";
+  // Note: the projection parameters with their full precision, Fmi::to_string would round
+  // them to six significant digits
   if (name == "stere")
-    return "stereographic," + Fmi::to_string(lon0) + "," + Fmi::to_string(lat0) + "," +
-           Fmi::to_string(latts);
+    return fmt::format("stereographic,{},{},{}", lon0, lat0, latts);
   if (name == "aeqd")
-    return "equidist," + Fmi::to_string(lon0) + "," + Fmi::to_string(lat0);
+    return fmt::format("equidist,{},{}", lon0, lat0);
   if (name == "lcc")
   {
     double lat1 = getDouble("lat_1", lat0);
     double lat2 = getDouble("lat_2", lat1);
-    return "lcc," + Fmi::to_string(lon0) + "," + Fmi::to_string(lat0) + "," +
-           Fmi::to_string(lat1) + "," + Fmi::to_string(lat2);
+    return fmt::format("lcc,{},{},{},{}", lon0, lat0, lat1, lat2);
   }
 
   return std::nullopt;
