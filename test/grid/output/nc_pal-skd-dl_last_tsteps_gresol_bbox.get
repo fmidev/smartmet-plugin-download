@@ -1,0 +1,73 @@
+netcdf nc_pal-skd-dl_last_tsteps_gresol_bbox {
+dimensions:
+	time = 2 ;
+	y = 84 ;
+	x = 51 ;
+variables:
+	int time(time) ;
+		time:long_name = "time" ;
+		time:calendar = "gregorian" ;
+		time:units = "hours since 2008-08-05 05:00:00" ;
+	short crs ;
+		crs:grid_mapping_name = "polar_stereographic" ;
+		crs:straight_vertical_longitude_from_pole = 20. ;
+		crs:latitude_of_projection_origin = 90. ;
+		crs:standard_parallel = 60. ;
+		crs:earth_radius = 6367470. ;
+		crs:crs_wkt = "PROJCRS[\"unnamed\",BASEGEOGCRS[\"UNKNOWN\",DATUM[\"UNKNOWN\",ELLIPSOID[\"UNKNOWN\",6367470,0,LENGTHUNIT[\"metre\",1,ID[\"EPSG\",9001]]]],PRIMEM[\"Greenwich\",0,ANGLEUNIT[\"degree\",0.0174532925199433,ID[\"EPSG\",9122]]]],CONVERSION[\"unnamed\",METHOD[\"Polar Stereographic (variant B)\",ID[\"EPSG\",9829]],PARAMETER[\"Latitude of standard parallel\",60,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8832]],PARAMETER[\"Longitude of origin\",20,ANGLEUNIT[\"degree\",0.0174532925199433],ID[\"EPSG\",8833]],PARAMETER[\"False easting\",0,LENGTHUNIT[\"Meter\",1],ID[\"EPSG\",8806]],PARAMETER[\"False northing\",0,LENGTHUNIT[\"Meter\",1],ID[\"EPSG\",8807]]],CS[Cartesian,2],AXIS[\"easting\",south,ORDER[1],LENGTHUNIT[\"Meter\",1]],AXIS[\"northing\",south,ORDER[2],LENGTHUNIT[\"Meter\",1]]]" ;
+	float y(y) ;
+		y:standard_name = "projection_y_coordinate" ;
+		y:units = "m" ;
+		y:axis = "Y" ;
+	float x(x) ;
+		x:standard_name = "projection_x_coordinate" ;
+		x:units = "m" ;
+		x:axis = "X" ;
+	float lat(y, x) ;
+		lat:standard_name = "latitude" ;
+		lat:units = "degrees_north" ;
+		lat:long_name = "latitude" ;
+	float lon(y, x) ;
+		lon:standard_name = "longitude" ;
+		lon:units = "degrees_east" ;
+		lon:long_name = "longitude" ;
+	float air_temperature_1(time, y, x) ;
+		air_temperature_1:units = "K" ;
+		air_temperature_1:_FillValue = 9999.f ;
+		air_temperature_1:missing_value = 9999.f ;
+		air_temperature_1:grid_mapping = "crs" ;
+		air_temperature_1:standard_name = "air_temperature" ;
+		air_temperature_1:long_name = "Temperature" ;
+		air_temperature_1:coordinates = "lat lon" ;
+
+// global attributes:
+		:Conventions = "CF-1.6" ;
+		:title = "<title>" ;
+		:institution = "fmi.fi" ;
+		:source = "<producer>" ;
+data:
+
+ time = 0, 1 ;
+
+ y = -3394104, -3375994, -3357885, -3339776, -3321666, -3303557, -3285448, 
+    -3267338, -3249229, -3231120, -3213010, -3194901, -3176791, -3158682, 
+    -3140572, -3122463, -3104354, -3086244, -3068135, -3050026, -3031916, 
+    -3013807, -2995698, -2977588, -2959479, -2941369, -2923260, -2905150, 
+    -2887041, -2868932, -2850822, -2832713, -2814604, -2796494, -2778385, 
+    -2760276, -2742166, -2724057, -2705947, -2687838, -2669728, -2651619, 
+    -2633510, -2615400, -2597291, -2579182, -2561072, -2542963, -2524854, 
+    -2506744, -2488635, -2470526, -2452416, -2434307, -2416197, -2398088, 
+    -2379978, -2361869, -2343760, -2325650, -2307541, -2289432, -2271322, 
+    -2253213, -2235104, -2216994, -2198885, -2180775, -2162666, -2144556, 
+    -2126447, -2108338, -2090228, -2072119, -2054010, -2035900, -2017791, 
+    -1999682, -1981572, -1963463, -1945353, -1927244, -1909135, -1891025 ;
+
+ x = -296945.6, -278718.1, -260490.5, -242263, -224035.5, -205807.9, 
+    -187580.4, -169352.8, -151125.3, -132897.8, -114670.2, -96442.68, 
+    -78215.14, -59987.6, -41760.06, -23532.52, -5304.984, 12922.55, 31150.09, 
+    49377.63, 67605.17, 85832.71, 104060.2, 122287.8, 140515.3, 158742.9, 
+    176970.4, 195197.9, 213425.5, 231653, 249880.6, 268108.1, 286335.6, 
+    304563.2, 322790.7, 341018.2, 359245.8, 377473.3, 395700.9, 413928.4, 
+    432155.9, 450383.5, 468611, 486838.6, 505066.1, 523293.7, 541521.2, 
+    559748.8, 577976.2, 596203.8, 614431.3 ;
+}
