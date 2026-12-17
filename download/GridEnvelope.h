@@ -8,6 +8,8 @@
 
 #include <optional>
 
+class NFmiArea;
+
 namespace SmartMet
 {
 namespace GRIB2
@@ -35,6 +37,11 @@ struct LonLatEnvelope
 // whose corners are its envelope, and for a grid whose edges cannot be followed.
 
 std::optional<LonLatEnvelope> gridEnvelope(const GRIB2::GridDefinition& grid);
+
+// Is the pole of the given latitude inside the area of querydata? The edges of a grid around a
+// pole do not reach the pole, where all the longitudes meet.
+
+bool poleInArea(const NFmiArea& area, double latitude);
 
 }  // namespace Download
 }  // namespace Plugin

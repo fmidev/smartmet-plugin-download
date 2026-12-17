@@ -1965,6 +1965,31 @@ void DataStreamer::getBBox(const std::string& bbox)
   }
 }
 
+namespace
+{
+// The edges of a grid around a pole do not reach the pole, where all the longitudes meet: the
+// latlon bounding box of the edges is only the ring of the edges. The bounding box of the grid
+// covers all the longitudes up to the pole.
+void addPolesToLLBBox(
+    const NFmiArea& area, double& blLon, double& blLat, double& trLon, double& trLat)
+{
+  const bool north = poleInArea(area, 90);
+  const bool south = poleInArea(area, -90);
+
+  if (north || south)
+  {
+    blLon = -180;
+    trLon = 180;
+  }
+
+  if (north)
+    trLat = 90;
+
+  if (south)
+    blLat = -90;
+}
+}  // namespace
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Get (regular) latlon bbox.
@@ -2016,6 +2041,8 @@ void DataStreamer::getRegLLBBox(const Engine::Querydata::Q& q)
         if (x <= gridSizeX)
           n += dn;
       }
+
+    addPolesToLLBBox(q->area(), blLon, blLat, trLon, trLat);
 
     itsRegBoundingBox = BBoxCorners{NFmiPoint(blLon, blLat), NFmiPoint(trLon, trLat)};
   }
@@ -2239,6 +2266,18 @@ void DataStreamer::getRegLLBBox(const Engine::Querydata::Q& q,
     targetSRS.SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
 
     getBBox(std::move(q), sourceArea, targetSRS);
+
+    if (targetSRS.IsGeographic() && (!targetSRS.IsDerivedGeographic()))
+    {
+      double blLon = itsBoundingBox.bottomLeft.X();
+      double blLat = itsBoundingBox.bottomLeft.Y();
+      double trLon = itsBoundingBox.topRight.X();
+      double trLat = itsBoundingBox.topRight.Y();
+
+      addPolesToLLBBox(sourceArea, blLon, blLat, trLon, trLat);
+
+      itsBoundingBox = BBoxCorners{NFmiPoint(blLon, blLat), NFmiPoint(trLon, trLat)};
+    }
 
     if (targetSRS.IsProjected())
     {
