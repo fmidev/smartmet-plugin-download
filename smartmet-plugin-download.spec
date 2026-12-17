@@ -2,8 +2,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
-Version: 26.12.12
-Release: 2%{?dist}.fmi
+Version: 26.12.17
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-download
@@ -31,7 +31,7 @@ BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
 BuildRequires: smartmet-library-newbase-devel >= 26.12.3
 BuildRequires: smartmet-library-grid-content-devel >= 26.12.12
-BuildRequires: smartmet-library-grid-files-devel >= 26.12.12
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.17
 BuildRequires: netcdf-devel
 BuildRequires: smartmet-engine-querydata-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
@@ -51,7 +51,7 @@ Requires: smartmet-swagger-ui
 Requires: smartmet-library-newbase >= 26.12.3
 Requires: smartmet-engine-querydata >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.12
-Requires: smartmet-library-grid-files >= 26.12.12
+Requires: smartmet-library-grid-files >= 26.12.17
 Requires: smartmet-engine-grid >= 26.12.12
 Requires: smartmet-server >= 26.12.3
 Requires: %{smartmet_boost}-iostreams
@@ -69,7 +69,7 @@ Obsoletes: smartmet-brainstorm-dlsplugin-debuginfo < 16.11.1
 #TestRequires: libconfig17-devel
 #TestRequires: smartmet-engine-geonames >= 26.12.3-2
 #TestRequires: smartmet-engine-grid >= 26.12.12
-#TestRequires: smartmet-engine-querydata >= 26.12.3-2
+#TestRequires: smartmet-engine-querydata >= 26.12.17
 #TestRequires: smartmet-utils-devel >= 26.9.3
 #TestRequires: smartmet-library-spine-plugin-test >= 26.11.26
 #TestRequires: smartmet-library-newbase-devel >= 26.12.3
@@ -78,7 +78,7 @@ Obsoletes: smartmet-brainstorm-dlsplugin-debuginfo < 16.11.1
 #TestRequires: smartmet-test-data >= 26.10.17-1
 #TestRequires: smartmet-test-db >= 26.5.8
 #TestRequires: smartmet-library-grid-files-test >= 26.10.20-1
-#TestRequires: smartmet-library-grid-files >= 26.12.12
+#TestRequires: smartmet-library-grid-files >= 26.12.17
 #TestRequires: wgrib
 #TestRequires: wgrib2
 #TestRequires: zlib-devel
@@ -114,6 +114,22 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.download.json
 
 %changelog
+* Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-1.fmi
+- Grid data: the bounding box, the center and the size of the requested grid and the projection parameters of the crs of a coverage request are used with their full precision instead of six significant digits
+- Grid data: rotated latlon grids are described with rotated coordinates in GRIB and NetCDF: the regular coordinates of the corners were stored as rotated ones
+- Grid data stored from north to south: the corners of a latlon, a rotated latlon or a projected grid are no longer swapped, GRIB had the grid mirrored or placed from a wrong corner
+- Grid data: the cell size of a projected grid of cells of 100 km or more was written to GRIB a thousand times too small
+- Grid data around a pole or across the antimeridian is reprojected to longitudes and latitudes as its own area: the former was returned without the polar cap, the latter as a grid around the globe
+- Querydata around a pole is reprojected to longitudes and latitudes up to the pole
+- Querydata reprojected with a datum shift, and rotated latlon querydata in a projected crs, no longer lose their easternmost part when the east edge of the grid bulges in the requested projection
+- The increments of a GRIB1 latlon grid are stored as missing when they are not multiples of a millidegree: the readers then count them from the first and the last grid point
+- The last grid point of GRIB made with gridstep is the last point picked, also for grid data and rotated latlon grids
+- The longitude axis of NetCDF made of grid data across the antimeridian is monotonic
+- Coverages: the extent of a grid data collection is counted from the edges of its grids instead of their corners, and reaches the pole for a grid around a pole. The extent of a projected grid ended up to 21 degrees too far south
+- Coverages: the extent of querydata across the antimeridian has its western edge greater than the eastern one, as OGC API - Common defines
+- Coverages: the outline of a collection across the antimeridian was the part of the globe the collection does not cover
+- Requires smartmet-library-grid-files >= 26.12.17. The tests require smartmet-engine-querydata >= 26.12.17
+
 * Sat Dec 12 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.12-2.fmi
 - Reject bounding boxes outside the projection domain
 
