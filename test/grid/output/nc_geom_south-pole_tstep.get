@@ -1,0 +1,58 @@
+netcdf nc_geom_south-pole_tstep {
+dimensions:
+	time = 1 ;
+	y = 20 ;
+	x = 20 ;
+variables:
+	int time(time) ;
+		time:long_name = "time" ;
+		time:calendar = "gregorian" ;
+		time:units = "hours since 2026-01-01 18:00:00" ;
+	short crs ;
+		crs:grid_mapping_name = "polar_stereographic" ;
+		crs:straight_vertical_longitude_from_pole = 0. ;
+		crs:latitude_of_projection_origin = -90. ;
+		crs:standard_parallel = -60. ;
+		crs:earth_radius = 6367470. ;
+	float y(y) ;
+		y:standard_name = "projection_y_coordinate" ;
+		y:units = "m" ;
+		y:axis = "Y" ;
+	float x(x) ;
+		x:standard_name = "projection_x_coordinate" ;
+		x:units = "m" ;
+		x:axis = "X" ;
+	float lat(y, x) ;
+		lat:standard_name = "latitude" ;
+		lat:units = "degrees_north" ;
+		lat:long_name = "latitude" ;
+	float lon(y, x) ;
+		lon:standard_name = "longitude" ;
+		lon:units = "degrees_east" ;
+		lon:long_name = "longitude" ;
+	float air_temperature_1(time, y, x) ;
+		air_temperature_1:units = "K" ;
+		air_temperature_1:_FillValue = 9999.f ;
+		air_temperature_1:missing_value = 9999.f ;
+		air_temperature_1:grid_mapping = "crs" ;
+		air_temperature_1:standard_name = "air_temperature" ;
+		air_temperature_1:long_name = "Temperature" ;
+		air_temperature_1:coordinates = "lat lon" ;
+
+// global attributes:
+		:Conventions = "CF-1.6" ;
+		:title = "<title>" ;
+		:institution = "fmi.fi" ;
+		:source = "<producer>" ;
+data:
+
+ time = 0 ;
+
+ y = -950000, -850000, -750000, -650000, -550000, -450000, -350000, -250000, 
+    -150000, -49999.99, 50000.01, 150000, 250000, 350000, 450000, 550000, 
+    650000, 750000, 850000, 950000 ;
+
+ x = -950000, -850000, -750000, -650000, -550000, -450000, -350000, -250000, 
+    -150000, -49999.99, 50000.01, 150000, 250000, 350000, 450000, 550000, 
+    650000, 750000, 850000, 950000 ;
+}

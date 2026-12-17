@@ -6219,9 +6219,10 @@ bool DataStreamer::getGridQueryInfo(const QueryServer::Query& gridQuery)
     size_t xStep = (itsReqParams.gridStepXY ? (*(itsReqParams.gridStepXY))[0].first : 1);
     size_t yStep = (itsReqParams.gridStepXY ? (*(itsReqParams.gridStepXY))[0].second : 1);
 
+    // The cell size of a projected grid is in kilometres whatever the size is
+
     if ((itsGridMetaData.projType != T::GridProjectionValue::LatLon) &&
-        (itsGridMetaData.projType != T::GridProjectionValue::RotatedLatLon) && (itsDX < 100) &&
-        (itsDY < 100))
+        (itsGridMetaData.projType != T::GridProjectionValue::RotatedLatLon))
     {
       itsDX *= 1000;
       itsDY *= 1000;
