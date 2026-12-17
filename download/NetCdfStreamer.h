@@ -26,6 +26,7 @@
 
 class NFmiArea;
 class NFmiGrid;
+class NFmiRotatedLatLonArea;
 class OGRSpatialReference;
 namespace SmartMet::Plugin::Download
 {
@@ -157,7 +158,7 @@ class NetCdfStreamer : public DataStreamer
                          const std::string &areaWKT = "");
 
   void setLatLonGeometry(const netCDF::NcVar &crsVar);
-  void setRotatedLatlonGeometry(const netCDF::NcVar &crsVar);
+  void setRotatedLatlonGeometry(const netCDF::NcVar &crsVar, const NFmiPoint &southernPole);
   void setStereographicGeometry(const netCDF::NcVar &crsVar,
                                 const NFmiArea *area = nullptr);
   void setMercatorGeometry(const netCDF::NcVar &crsVar);
@@ -188,6 +189,11 @@ class NetCdfStreamer : public DataStreamer
                               const GridRange &range,
                               netCDF::NcVar &latVar,
                               netCDF::NcVar &lonVar);
+  void storeRotatedLatLonCoordinates(const NFmiGrid *grid,
+                                     const NFmiRotatedLatLonArea &area,
+                                     const GridRange &range,
+                                     netCDF::NcVar &latVar,
+                                     netCDF::NcVar &lonVar);
   void storeProjectedGridCoordinates(const T::Coordinate_vec &coords,
                                      OGRSpatialReference *geometrySRS,
                                      const GridRange &range,

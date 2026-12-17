@@ -120,6 +120,7 @@ rm -rf $RPM_BUILD_ROOT
 - NetCDF describes oblique stereographic areas with the CF stereographic grid mapping instead of polar_stereographic
 - GRIB rejects oblique and south polar stereographic areas before setting the grid
 - Requires newbase 26.12.18 for oblique stereographic areas
+- NetCDF output of rotated latlon querydata, which the coverages of the producers advertised but failed with "Unsupported projection in input data". The grid has rotated latitude and longitude axes and the coordinate reference system in rotated degrees as for grid data
 
 * Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-1.fmi
 - Grid data: the bounding box, the center and the size of the requested grid and the projection parameters of the crs of a coverage request are used with their full precision instead of six significant digits

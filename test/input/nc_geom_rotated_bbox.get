@@ -1,0 +1,1 @@
+GET	/download?param=Temperature&producer=rotated&format=netcdf&starttime=20260101T1800&timesteps=1&bbox=0,35,20,55 HTTP/1.0

@@ -31,7 +31,9 @@
 #include <newbase/NFmiDataMatrix.h>
 #include <newbase/NFmiGlobals.h>
 #include <newbase/NFmiGrid.h>
+#include <newbase/NFmiLatLonArea.h>
 #include <newbase/NFmiParam.h>
+#include <newbase/NFmiRotatedLatLonArea.h>
 #include <newbase/NFmiSaveBaseFactory.h>
 #include <newbase/NFmiString.h>
 #include <spine/Convenience.h>
@@ -101,6 +103,24 @@ std::string temporaryFileName(const std::string &theDirectory)
 {
   static std::atomic<unsigned long> counter{0};
   return fmt::format("{}/dls_{}_{}", theDirectory, getpid(), ++counter);
+}
+
+// The coordinate reference system of a rotated latlon area in rotated degrees, as for grid
+// data. The spatial reference of the area itself has the rotated coordinates in metres.
+
+std::unique_ptr<OGRSpatialReference> rotatedLatLonSRS(const NFmiRotatedLatLonArea& area)
+{
+  auto srs = std::make_unique<OGRSpatialReference>();
+  const auto& southernPole = area.SouthernPole();
+
+  if ((srs->SetGeogCS("FMI_Sphere", "FMI_2007", "FMI_Sphere", kRearth, 0) != OGRERR_NONE) ||
+      (srs->SetDerivedGeogCRSWithPoleRotationGRIBConvention(
+           "RotatedLatlon", southernPole.Y(), southernPole.X(), 0) != OGRERR_NONE))
+    throw Fmi::Exception(BCP, "Failed to create a rotated latlon spatial reference")
+        .addParameter("GDAL error", CPLGetLastErrorMsg());
+
+  srs->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);
+  return srs;
 }
 }  // namespace
 
@@ -1248,15 +1268,15 @@ void NetCdfStreamer::setLatLonGeometry(const NcVar &crsVar)
  */
 // ----------------------------------------------------------------------
 
-void NetCdfStreamer::setRotatedLatlonGeometry(const NcVar &crsVar)
+void NetCdfStreamer::setRotatedLatlonGeometry(const NcVar& crsVar, const NFmiPoint& southernPole)
 {
   try
   {
     // Note: grid north pole longitude (0 +) 180 works for longitude 0 at least
 
     crsVar.putAtt("grid_mapping_name", "rotated_latitude_longitude");
-    crsVar.putAtt("grid_north_pole_latitude", NcType::nc_DOUBLE, 0 - itsGridMetaData.southernPoleLat);
-    crsVar.putAtt("grid_north_pole_longitude", NcType::nc_DOUBLE, itsGridMetaData.southernPoleLon + 180);
+    crsVar.putAtt("grid_north_pole_latitude", NcType::nc_DOUBLE, 0 - southernPole.Y());
+    crsVar.putAtt("grid_north_pole_longitude", NcType::nc_DOUBLE, southernPole.X() + 180);
   }
   catch (...)
   {
@@ -1749,6 +1769,58 @@ void NetCdfStreamer::storeLatLonCoordinates(const NFmiGrid* grid,
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Store rotated lat and lon coordinates of rotated latlon querydata
+ */
+// ----------------------------------------------------------------------
+
+void NetCdfStreamer::storeRotatedLatLonCoordinates(const NFmiGrid* grid,
+                                                   const NFmiRotatedLatLonArea& area,
+                                                   const GridRange& range,
+                                                   NcVar& latVar,
+                                                   NcVar& lonVar)
+{
+  const size_t x0 = range.x0;
+  const size_t y0 = range.y0;
+  const size_t xN = range.xN;
+  const size_t yN = range.yN;
+  const size_t xStep = range.xStep;
+  const size_t yStep = range.yStep;
+  size_t x = 0;
+  size_t y = 0;
+  size_t n = 0;
+  std::unique_ptr<double[]> latPtr(new double[itsNY]);
+  std::unique_ptr<double[]> lonPtr(new double[itsNX]);
+  double* lat = latPtr.get();
+  double* lon = lonPtr.get();
+
+  // rotated latlon, grid defined as cartesian product of rotated latitude and longitude axes as
+  // for grid data
+  //
+  latVar = addCoordVariable("lat", itsNY, ncFloat, "grid_latitude", "degrees", "Y", itsLatDim);
+  lonVar = addCoordVariable("lon", itsNX, ncFloat, "grid_longitude", "degrees", "X", itsLonDim);
+
+  // Without datum shift the rotated coordinates are interpolated between the rotated corners of
+  // the area: converting latlons to rotated latlons is not exact
+
+  auto rotatedLatLon = [&](size_t i, size_t j) -> NFmiPoint
+  {
+    if (itsReqParams.datumShift == Datum::DatumShift::None)
+      return area.NFmiLatLonArea::ToLatLon(grid->GridToXY(i, j));
+    return area.ToRotLatLon(itsTargetLatLons(i, j));
+  };
+
+  for (y = y0, n = 0; (y < yN); y += yStep, n++)
+    lat[n] = rotatedLatLon(x0, y).Y();
+
+  for (x = x0, n = 0; (x < xN); x += xStep, n++)
+    lon[n] = rotatedLatLon(x, y0).X();
+
+  CHECK(latVar.putVar(lat), "Failed to store rotated latitude coordinates");
+  CHECK(lonVar.putVar(lon), "Failed to store rotated longitude coordinates");
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Set metadata
  *
  */
@@ -1783,10 +1855,19 @@ void NetCdfStreamer::setGeometry(const Engine::Querydata::Q& q,
         ? (int)itsReqParams.areaClassId
         : area->ClassId();
 
+    const auto* rotatedArea =
+        ((classId == kNFmiRotatedLatLonArea) ? dynamic_cast<const NFmiRotatedLatLonArea*>(area)
+                                             : nullptr);
+
     switch (classId)
     {
       case kNFmiLatLonArea:
         setLatLonGeometry(crsVar);
+        break;
+      case kNFmiRotatedLatLonArea:
+        if (!rotatedArea)
+          throw Fmi::Exception(BCP, "Internal error, rotated latlon area expected");
+        setRotatedLatlonGeometry(crsVar, rotatedArea->SouthernPole());
         break;
       case kNFmiStereographicArea:
         setStereographicGeometry(crsVar, area);
@@ -1812,7 +1893,7 @@ void NetCdfStreamer::setGeometry(const Engine::Querydata::Q& q,
     // Store y/x and/or lat/lon dimensions and coordinate variables, cropping the grid if manual
     // cropping is set
 
-    bool projected = (classId != kNFmiLatLonArea);
+    bool projected = ((classId != kNFmiLatLonArea) && (classId != kNFmiRotatedLatLonArea));
 
     size_t x0 = (itsCropping.cropped ? itsCropping.bottomLeftX : 0);
     size_t y0 = (itsCropping.cropped ? itsCropping.bottomLeftY : 0);
@@ -1831,19 +1912,31 @@ void NetCdfStreamer::setGeometry(const Engine::Querydata::Q& q,
 
     if (projected)
       storeProjectedCoordinates(grid, range, latVar, lonVar);
+    else if (rotatedArea)
+      storeRotatedLatLonCoordinates(grid, *rotatedArea, range, latVar, lonVar);
     else
       storeLatLonCoordinates(grid, range, latVar, lonVar);
 
-    latVar.putAtt("standard_name", "latitude");
-    latVar.putAtt("long_name", "latitude");
-    latVar.putAtt("units", "degrees_north");
-    lonVar.putAtt("standard_name", "longitude");
-    lonVar.putAtt("long_name", "longitude");
-    lonVar.putAtt("units", "degrees_east");
+    if (rotatedArea)
+    {
+      latVar.putAtt("long_name", "latitude in rotated pole grid");
+      lonVar.putAtt("long_name", "longitude in rotated pole grid");
+    }
+    else
+    {
+      latVar.putAtt("standard_name", "latitude");
+      latVar.putAtt("long_name", "latitude");
+      latVar.putAtt("units", "degrees_north");
+      lonVar.putAtt("standard_name", "longitude");
+      lonVar.putAtt("long_name", "longitude");
+      lonVar.putAtt("units", "degrees_east");
+    }
 
     // For YKJ spheroid is already set from epsg:2393
 
-    if (classId != kNFmiYKJArea)
+    if (rotatedArea)
+      setSpheroidAndWKT(crsVar, rotatedLatLonSRS(*rotatedArea).get());
+    else if (classId != kNFmiYKJArea)
       setSpheroidAndWKT(crsVar, itsResources.getGeometrySRS(), area->WKT());
   }
   catch (...)
@@ -2060,7 +2153,8 @@ void NetCdfStreamer::setGridGeometry(const QueryServer::Query &gridQuery)
         setLatLonGeometry(crsVar);
         break;
       case T::GridProjectionValue::RotatedLatLon:
-        setRotatedLatlonGeometry(crsVar);
+        setRotatedLatlonGeometry(
+            crsVar, NFmiPoint(itsGridMetaData.southernPoleLon, itsGridMetaData.southernPoleLat));
         break;
       case T::GridProjectionValue::PolarStereographic:
         setStereographicGeometry(crsVar);

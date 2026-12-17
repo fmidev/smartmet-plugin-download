@@ -1,0 +1,49 @@
+netcdf nc_geom_rotated_native {
+dimensions:
+	time = 1 ;
+	lat = 21 ;
+	lon = 29 ;
+variables:
+	int time(time) ;
+		time:long_name = "time" ;
+		time:calendar = "gregorian" ;
+		time:units = "hours since 2026-01-01 18:00:00" ;
+	short crs ;
+		crs:grid_mapping_name = "rotated_latitude_longitude" ;
+		crs:grid_north_pole_latitude = 30. ;
+		crs:grid_north_pole_longitude = 180. ;
+		crs:earth_radius = 6371220. ;
+	float lat(lat) ;
+		lat:standard_name = "grid_latitude" ;
+		lat:units = "degrees" ;
+		lat:axis = "Y" ;
+		lat:long_name = "latitude in rotated pole grid" ;
+	float lon(lon) ;
+		lon:standard_name = "grid_longitude" ;
+		lon:units = "degrees" ;
+		lon:axis = "X" ;
+		lon:long_name = "longitude in rotated pole grid" ;
+	float air_temperature_4(time, lat, lon) ;
+		air_temperature_4:units = "K" ;
+		air_temperature_4:_FillValue = 32700.f ;
+		air_temperature_4:missing_value = 32700.f ;
+		air_temperature_4:grid_mapping = "crs" ;
+		air_temperature_4:standard_name = "air_temperature" ;
+		air_temperature_4:long_name = "Air temperature" ;
+
+// global attributes:
+		:Conventions = "CF-1.6" ;
+		:title = "<title>" ;
+		:institution = "fmi.fi" ;
+		:source = "<producer>" ;
+data:
+
+ time = 0 ;
+
+ lat = -25, -22.5, -20, -17.5, -15, -12.5, -10, -7.5, -5, -2.5, 0, 2.5, 5, 
+    7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25 ;
+
+ lon = -30, -27.5, -25, -22.5, -20, -17.5, -15, -12.5, -10, -7.5, -5, -2.5, 
+    0, 2.5, 5, 7.5, 10, 12.5, 15, 17.5, 20, 22.5, 25, 27.5, 30, 32.5, 35, 
+    37.5, 40 ;
+}
