@@ -3115,7 +3115,15 @@ void DataStreamer::coordTransform(const Engine::Querydata::Q& q, const NFmiArea*
         bl = area->BottomLeftLatLon();
         tr = area->TopRightLatLon();
 
-        if ((bl.X() >= tr.X()) || (bl.Y() >= tr.Y()))
+        // The corners of a geographic area are its extent. The corners of other areas may be
+        // in any order: for example the bottom left corner of a polar stereographic area whose
+        // central meridian is -90 is east and north of the top right corner over Scandinavia.
+
+        if ((bl.X() == kFloatMissing) || (bl.Y() == kFloatMissing) || (tr.X() == kFloatMissing) ||
+            (tr.Y() == kFloatMissing))
+          throw Fmi::Exception(BCP, "The corners of the area are undefined");
+
+        if (area->SpatialReference().isGeographic() && ((bl.X() >= tr.X()) || (bl.Y() >= tr.Y())))
           throw Fmi::Exception::Trace(BCP, "Area is flipped");
       }
       else

@@ -1,0 +1,58 @@
+netcdf nc_geom_pal-skd-dl_gsize_oblique_stereographic {
+dimensions:
+	time = 1 ;
+	y = 12 ;
+	x = 12 ;
+variables:
+	int time(time) ;
+		time:long_name = "time" ;
+		time:calendar = "gregorian" ;
+		time:units = "hours since 2013-09-17 10:00:00" ;
+	short crs ;
+		crs:grid_mapping_name = "stereographic" ;
+		crs:longitude_of_projection_origin = -90. ;
+		crs:latitude_of_projection_origin = 60. ;
+		crs:scale_factor_at_projection_origin = 1. ;
+		crs:false_easting = 0. ;
+		crs:false_northing = 0. ;
+		crs:earth_radius = 6371220. ;
+	float y(y) ;
+		y:standard_name = "projection_y_coordinate" ;
+		y:units = "m" ;
+		y:axis = "Y" ;
+	float x(x) ;
+		x:standard_name = "projection_x_coordinate" ;
+		x:units = "m" ;
+		x:axis = "X" ;
+	float lat(y, x) ;
+		lat:standard_name = "latitude" ;
+		lat:long_name = "latitude" ;
+		lat:units = "degrees_north" ;
+	float lon(y, x) ;
+		lon:standard_name = "longitude" ;
+		lon:long_name = "longitude" ;
+		lon:units = "degrees_east" ;
+	float air_temperature_4(time, y, x) ;
+		air_temperature_4:units = "K" ;
+		air_temperature_4:_FillValue = 32700.f ;
+		air_temperature_4:missing_value = 32700.f ;
+		air_temperature_4:grid_mapping = "crs" ;
+		air_temperature_4:standard_name = "air_temperature" ;
+		air_temperature_4:long_name = "Air temperature" ;
+		air_temperature_4:coordinates = "lat lon" ;
+
+// global attributes:
+		:Conventions = "CF-1.6" ;
+		:title = "<title>" ;
+		:institution = "fmi.fi" ;
+		:source = "<producer>" ;
+data:
+
+ time = 0 ;
+
+ y = 2249568, 2499382, 2749195, 2999008, 3248822, 3498636, 3748449, 3998262, 
+    4248076, 4497890, 4747703, 4997516 ;
+
+ x = 1455105, 1737340, 2019574, 2301809, 2584044, 2866278, 3148513, 3430748, 
+    3712983, 3995218, 4277452, 4559687 ;
+}

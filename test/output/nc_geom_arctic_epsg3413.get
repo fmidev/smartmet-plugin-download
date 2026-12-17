@@ -1,0 +1,59 @@
+netcdf nc_geom_arctic_epsg3413 {
+dimensions:
+	time = 1 ;
+	y = 20 ;
+	x = 20 ;
+variables:
+	int time(time) ;
+		time:long_name = "time" ;
+		time:calendar = "gregorian" ;
+		time:units = "hours since 2026-01-01 18:00:00" ;
+	short crs ;
+		crs:grid_mapping_name = "polar_stereographic" ;
+		crs:straight_vertical_longitude_from_pole = -45. ;
+		crs:latitude_of_projection_origin = 90. ;
+		crs:standard_parallel = 70. ;
+		crs:semi_major = 6378137. ;
+		crs:inverse_flattening = 298.257223563 ;
+	float y(y) ;
+		y:standard_name = "projection_y_coordinate" ;
+		y:units = "m" ;
+		y:axis = "Y" ;
+	float x(x) ;
+		x:standard_name = "projection_x_coordinate" ;
+		x:units = "m" ;
+		x:axis = "X" ;
+	float lat(y, x) ;
+		lat:standard_name = "latitude" ;
+		lat:long_name = "latitude" ;
+		lat:units = "degrees_north" ;
+	float lon(y, x) ;
+		lon:standard_name = "longitude" ;
+		lon:long_name = "longitude" ;
+		lon:units = "degrees_east" ;
+	float air_temperature_4(time, y, x) ;
+		air_temperature_4:units = "K" ;
+		air_temperature_4:_FillValue = 32700.f ;
+		air_temperature_4:missing_value = 32700.f ;
+		air_temperature_4:grid_mapping = "crs" ;
+		air_temperature_4:standard_name = "air_temperature" ;
+		air_temperature_4:long_name = "Air temperature" ;
+		air_temperature_4:coordinates = "lat lon" ;
+
+// global attributes:
+		:Conventions = "CF-1.6" ;
+		:title = "<title>" ;
+		:institution = "fmi.fi" ;
+		:source = "<producer>" ;
+data:
+
+ time = 0 ;
+
+ y = -1403369, -1255646, -1107923, -960200, -812476.9, -664753.8, -517030.8, 
+    -369307.7, -221584.6, -73861.54, 73861.54, 221584.6, 369307.7, 517030.8, 
+    664753.8, 812476.9, 960200, 1107923, 1255646, 1403369 ;
+
+ x = -1403369, -1255646, -1107923, -960200, -812476.9, -664753.8, -517030.8, 
+    -369307.7, -221584.6, -73861.54, 73861.54, 221584.6, 369307.7, 517030.8, 
+    664753.8, 812476.9, 960200, 1107923, 1255646, 1403369 ;
+}

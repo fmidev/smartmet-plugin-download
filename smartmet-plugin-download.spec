@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
-Version: 26.12.17
+Version: 26.12.18
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -29,7 +29,7 @@ BuildRequires: libconfig17 >= 1.7.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
-BuildRequires: smartmet-library-newbase-devel >= 26.12.3
+BuildRequires: smartmet-library-newbase-devel >= 26.12.18
 BuildRequires: smartmet-library-grid-content-devel >= 26.12.12
 BuildRequires: smartmet-library-grid-files-devel >= 26.12.17
 BuildRequires: netcdf-devel
@@ -48,7 +48,7 @@ Requires: smartmet-library-macgyver >= 26.12.3
 Requires: smartmet-library-timeseries >= 26.12.3
 Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-swagger-ui
-Requires: smartmet-library-newbase >= 26.12.3
+Requires: smartmet-library-newbase >= 26.12.18
 Requires: smartmet-engine-querydata >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.12
 Requires: smartmet-library-grid-files >= 26.12.17
@@ -72,7 +72,7 @@ Obsoletes: smartmet-brainstorm-dlsplugin-debuginfo < 16.11.1
 #TestRequires: smartmet-engine-querydata >= 26.12.17
 #TestRequires: smartmet-utils-devel >= 26.9.3
 #TestRequires: smartmet-library-spine-plugin-test >= 26.11.26
-#TestRequires: smartmet-library-newbase-devel >= 26.12.3
+#TestRequires: smartmet-library-newbase-devel >= 26.12.18
 #TestRequires: smartmet-qdtools >= 26.12.3
 #TestRequires: smartmet-qdtools-test-data >= 26.11.3
 #TestRequires: smartmet-test-data >= 26.10.17-1
@@ -114,6 +114,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.download.json
 
 %changelog
+* Fri Dec 18 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.18-1.fmi
+- Fixed projected areas around or near a pole, such as the native area of polar data or EPSG:3413, to be accepted: the requests failed with "Area is flipped", which applies to geographic areas only
+- An area whose corners are undefined is an error
+- NetCDF describes oblique stereographic areas with the CF stereographic grid mapping instead of polar_stereographic
+- GRIB rejects oblique and south polar stereographic areas before setting the grid
+- Requires newbase 26.12.18 for oblique stereographic areas
+
 * Thu Dec 17 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.17-1.fmi
 - Grid data: the bounding box, the center and the size of the requested grid and the projection parameters of the crs of a coverage request are used with their full precision instead of six significant digits
 - Grid data: rotated latlon grids are described with rotated coordinates in GRIB and NetCDF: the regular coordinates of the corners were stored as rotated ones

@@ -1,0 +1,1 @@
+GET	/download?param=Temperature&producer=arctic&format=netcdf&starttime=20260101T1800&timesteps=1 HTTP/1.0

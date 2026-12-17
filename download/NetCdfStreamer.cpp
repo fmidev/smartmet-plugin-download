@@ -1280,6 +1280,9 @@ void NetCdfStreamer::setStereographicGeometry(const NcVar &crsVar,
     double lon_0 = NAN;
     double lat_0 = NAN;
     double lat_ts = NAN;
+    double k_0 = 1;
+    double x_0 = 0;
+    double y_0 = 0;
 
     if ((!geometrySRS) && (!area))
       throw Fmi::Exception(BCP, "Internal error, either SRS or NFmiArea is required");
@@ -1291,9 +1294,16 @@ void NetCdfStreamer::setStereographicGeometry(const NcVar &crsVar,
       auto opt_lon_0 = projInfo.getDouble("lon_0");
       auto opt_lat_0 = projInfo.getDouble("lat_0");
       auto opt_lat_ts = projInfo.getDouble("lat_ts");
+      auto opt_k_0 = projInfo.getDouble("k_0");
+      auto opt_k = projInfo.getDouble("k");
+      auto opt_x_0 = projInfo.getDouble("x_0");
+      auto opt_y_0 = projInfo.getDouble("y_0");
       lon_0 = (opt_lon_0 ? *opt_lon_0 : 0);
       lat_0 = (opt_lat_0 ? *opt_lat_0 : 90);
       lat_ts = (opt_lat_ts ? *opt_lat_ts : 90);
+      k_0 = (opt_k_0 ? *opt_k_0 : (opt_k ? *opt_k : 1));
+      x_0 = (opt_x_0 ? *opt_x_0 : 0);
+      y_0 = (opt_y_0 ? *opt_y_0 : 0);
     }
     else
     {
@@ -1302,10 +1312,25 @@ void NetCdfStreamer::setStereographicGeometry(const NcVar &crsVar,
       lat_0 = (lat_ts > 0) ? 90 : -90;
     }
 
-    crsVar.putAtt("grid_mapping_name", "polar_stereographic");
-    crsVar.putAtt("straight_vertical_longitude_from_pole", NcType::nc_DOUBLE, lon_0);
-    crsVar.putAtt("latitude_of_projection_origin", NcType::nc_DOUBLE, lat_0);
-    crsVar.putAtt("standard_parallel", NcType::nc_DOUBLE, lat_ts);
+    if ((lat_0 == 90) || (lat_0 == -90))
+    {
+      crsVar.putAtt("grid_mapping_name", "polar_stereographic");
+      crsVar.putAtt("straight_vertical_longitude_from_pole", NcType::nc_DOUBLE, lon_0);
+      crsVar.putAtt("latitude_of_projection_origin", NcType::nc_DOUBLE, lat_0);
+      crsVar.putAtt("standard_parallel", NcType::nc_DOUBLE, lat_ts);
+    }
+    else
+    {
+      // CF polar_stereographic needs the origin at a pole. The scale of an oblique projection
+      // is set at its origin: PROJ does not use lat_ts for oblique stereographic projections
+
+      crsVar.putAtt("grid_mapping_name", "stereographic");
+      crsVar.putAtt("longitude_of_projection_origin", NcType::nc_DOUBLE, lon_0);
+      crsVar.putAtt("latitude_of_projection_origin", NcType::nc_DOUBLE, lat_0);
+      crsVar.putAtt("scale_factor_at_projection_origin", NcType::nc_DOUBLE, k_0);
+      crsVar.putAtt("false_easting", NcType::nc_DOUBLE, x_0);
+      crsVar.putAtt("false_northing", NcType::nc_DOUBLE, y_0);
+    }
   }
   catch (...)
   {

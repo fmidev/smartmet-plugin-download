@@ -573,26 +573,9 @@ void GribStreamer::setStereographicGeometryToGrib(const NFmiArea *area) const
     if ((!geometrySRS) && (!area))
       throw Fmi::Exception(BCP, "Internal error, either SRS or NFmiArea is required");
 
-    gset(itsGribHandle, "typeOfGrid", "polar_stereographic");
-
-    // Note: grib2 longitude 0-360
-
-    double lon = itsBoundingBox.bottomLeft.X();
     double lon_0 = NAN;
     double lat_0 = NAN;
     double lat_ts = NAN;
-
-    if ((!itsGrib1Flag) && (lon < 0))
-      lon += 360;
-
-    gset(itsGribHandle, "longitudeOfFirstGridPointInDegrees", lon);
-    gset(itsGribHandle, "latitudeOfFirstGridPointInDegrees", itsBoundingBox.bottomLeft.Y());
-
-    gset(itsGribHandle, "Ni", itsNX);
-    gset(itsGribHandle, "Nj", itsNY);
-
-    gset(itsGribHandle, "DxInMetres", fabs(itsDX));
-    gset(itsGribHandle, "DyInMetres", fabs(itsDY));
 
     if (!geometrySRS)
     {
@@ -612,6 +595,39 @@ void GribStreamer::setStereographicGeometryToGrib(const NFmiArea *area) const
       lat_0 = (lat_ts > 0) ? 90 : -90;
     }
 
+    // Tested first, since the first grid point of an oblique projection may not be a valid
+    // GRIB longitude
+
+    if (lat_0 != 90 && lat_0 != -90)
+      throw Fmi::Exception(BCP, "GRIB format supports only polar stereographic projections");
+
+    if (lat_0 != 90)
+      throw Fmi::Exception(BCP, "Only N-pole polar stereographic projections are supported");
+
+    if (itsGrib1Flag && lat_ts != 60)
+      throw Fmi::Exception(
+          BCP,
+          "GRIB1 true latitude can only be 60 for polar stereographic projections with grib_api "
+          "library");
+
+    gset(itsGribHandle, "typeOfGrid", "polar_stereographic");
+
+    // Note: grib2 longitude 0-360
+
+    double lon = itsBoundingBox.bottomLeft.X();
+
+    if ((!itsGrib1Flag) && (lon < 0))
+      lon += 360;
+
+    gset(itsGribHandle, "longitudeOfFirstGridPointInDegrees", lon);
+    gset(itsGribHandle, "latitudeOfFirstGridPointInDegrees", itsBoundingBox.bottomLeft.Y());
+
+    gset(itsGribHandle, "Ni", itsNX);
+    gset(itsGribHandle, "Nj", itsNY);
+
+    gset(itsGribHandle, "DxInMetres", fabs(itsDX));
+    gset(itsGribHandle, "DyInMetres", fabs(itsDY));
+
     if ((!itsGrib1Flag) && (lon_0 < 0))
       lon_0 += 360;
 
@@ -627,17 +643,6 @@ void GribStreamer::setStereographicGeometryToGrib(const NFmiArea *area) const
 
     if (!itsGrib1Flag)
       gset(itsGribHandle, "LaDInDegrees", lat_ts);
-    else if (lat_ts != 60)
-      throw Fmi::Exception(
-          BCP,
-          "GRIB1 true latitude can only be 60 for polar stereographic projections with grib_api "
-          "library");
-
-    if (lat_0 != 90 && lat_0 != -90)
-      throw Fmi::Exception(BCP, "GRIB format supports only polar stereographic projections");
-
-    if (lat_0 != 90)
-      throw Fmi::Exception(BCP, "Only N-pole polar stereographic projections are supported");
 
     // DUMP(itsGribHandle,"geography");
   }
