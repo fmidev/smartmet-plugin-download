@@ -12,7 +12,13 @@
 # and the first grid point are listed. The first and the last grid point are listed as ecCodes
 # calculates them when the rows are stored from south to north: ecCodes places the rows of a
 # projected grid northwards from the first grid point also when they are stored from north to
-# south.
+# south, and wgrib2 3.1.2 of RHEL 8 places such rows of a polar stereographic grid northwards from
+# a point one grid height north of the first one (wgrib2 3.7.0 places them right). For such a
+# grid values are listed instead of coordinates. ecCodes lists the values from south to north
+# whichever way the rows are stored: the first value listed is that of the first point of the
+# last row stored (the south-western corner), the first value of the last row listed is that of
+# the first grid point given (the north-western corner), and the last value listed that of the
+# last point of the first row stored (the north-eastern corner).
 
 if [ \( $# -ne 1 \) -o \( ! -s $1 \) ]; then
   echo $0: args: file expected
@@ -30,6 +36,15 @@ if [ "$type" != "regular_ll" -a "$type" != "rotated_ll" ]; then
       awk '
         NR == 2 { print "first grid point:", $1, $2 }
         END { print "last grid point:", $1, $2 }'
+  else
+    nx=$(grib_get -w count=1 -p Nx $1)
+    ny=$(grib_get -w count=1 -p Ny $1)
+
+    grib_get_data -w count=1 -m missing $1 |
+      awk -v n=$((nx * (ny - 1) + 2)) '
+        NR == 2 { print "value of the south-western corner:", $3 }
+        NR == n { print "value of the first grid point:", $3 }
+        END { print "value of the north-eastern corner:", $3 }'
   fi
 
   exit 0
