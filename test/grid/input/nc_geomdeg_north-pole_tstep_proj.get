@@ -1,0 +1,1 @@
+GET	/download?param=T-K:NORTH_POLE:5931:0:0:0&starttime=20260101T180000&timesteps=1&source=grid&format=netcdf&projection=EPSG:4326 HTTP/1.0

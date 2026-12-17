@@ -6,6 +6,7 @@
 
 #include "DataStreamer.h"
 #include "Datum.h"
+#include "GridEnvelope.h"
 #include <boost/algorithm/string.hpp>
 #include <boost/algorithm/string/split.hpp>
 #include <boost/lexical_cast.hpp>
@@ -5692,6 +5693,23 @@ void DataStreamer::getGridBBox()
 
     OGREnvelope psEnvelope;
     exterior.getEnvelope(&psEnvelope);
+
+    // The extremes of the longitudes and the latitudes of the edges are not the envelope of a
+    // grid across the antimeridian or around a pole: the longitudes of the former jump from
+    // 180 to -180, and the latter reaches the pole only inside the grid
+
+    if (toSRS.IsGeographic() && (!toSRS.IsDerivedGeographic()))
+    {
+      const auto envelope = gridEnvelope(*gridDef);
+
+      if (envelope)
+      {
+        psEnvelope.MinX = envelope->west;
+        psEnvelope.MaxX = ((envelope->east > 180) ? (envelope->east - 360) : envelope->east);
+        psEnvelope.MinY = envelope->south;
+        psEnvelope.MaxY = envelope->north;
+      }
+    }
 
     itsGridMetaData.targetBBox = BBoxCorners(NFmiPoint(psEnvelope.MinX, psEnvelope.MinY),
                                              NFmiPoint(psEnvelope.MaxX, psEnvelope.MaxY));

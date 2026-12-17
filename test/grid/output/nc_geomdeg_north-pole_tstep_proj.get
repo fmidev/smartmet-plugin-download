@@ -1,0 +1,49 @@
+netcdf nc_geomdeg_north-pole_tstep_proj {
+dimensions:
+	time = 1 ;
+	lat = 20 ;
+	lon = 20 ;
+variables:
+	int time(time) ;
+		time:long_name = "time" ;
+		time:calendar = "gregorian" ;
+		time:units = "hours since 2026-01-01 18:00:00" ;
+	short crs ;
+		crs:grid_mapping_name = "latitude_longitude" ;
+		crs:semi_major = 6378137. ;
+		crs:inverse_flattening = 298.257223563 ;
+	float lat(lat) ;
+		lat:standard_name = "latitude" ;
+		lat:units = "degrees_north" ;
+		lat:axis = "Lat" ;
+		lat:long_name = "latitude" ;
+	float lon(lon) ;
+		lon:standard_name = "longitude" ;
+		lon:units = "degrees_east" ;
+		lon:axis = "Lon" ;
+		lon:long_name = "longitude" ;
+	float air_temperature_1(time, lat, lon) ;
+		air_temperature_1:units = "K" ;
+		air_temperature_1:_FillValue = 9999.f ;
+		air_temperature_1:missing_value = 9999.f ;
+		air_temperature_1:grid_mapping = "crs" ;
+		air_temperature_1:standard_name = "air_temperature" ;
+		air_temperature_1:long_name = "Temperature" ;
+
+// global attributes:
+		:Conventions = "CF-1.6" ;
+		:title = "<title>" ;
+		:institution = "fmi.fi" ;
+		:source = "<producer>" ;
+data:
+
+ time = 0 ;
+
+ lat = 77.098, 77.777, 78.456, 79.135, 79.814, 80.493, 81.172, 81.851, 82.53, 
+    83.209, 83.888, 84.567, 85.247, 85.926, 86.605, 87.284, 87.963, 88.642, 
+    89.321, 90 ;
+
+ lon = -180, -161.05, -142.11, -123.16, -104.21, -85.263, -66.316, -47.368, 
+    -28.421, -9.4737, 9.4737, 28.421, 47.368, 66.316, 85.263, 104.21, 123.16, 
+    142.11, 161.05, 180 ;
+}
