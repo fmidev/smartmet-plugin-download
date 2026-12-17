@@ -2122,8 +2122,13 @@ void DataStreamer::getBBox(const Engine::Querydata::Q& q,
           trY = std::max(tyc, trY);
         }
 
-        x += (((y == 1) || (y == gridSizeY)) ? 1 : gridSizeX);
-        xc = (((y == 1) || (y == gridSizeY)) ? xc + dX : worldRect.Right());
+        // Note: the step of the other rows is from the first column to the last one, the
+        //       east edge of the grid was not followed with the step of the row length
+
+        const bool wholeRow = ((y == 1) || (y == gridSizeY) || (gridSizeX < 2));
+
+        x += (wholeRow ? 1 : (gridSizeX - 1));
+        xc = (wholeRow ? xc + dX : worldRect.Right());
       }
 
     itsBoundingBox = BBoxCorners{NFmiPoint(blX, blY), NFmiPoint(trX, trY)};

@@ -1,0 +1,59 @@
+netcdf nc_geom_rotated_proj {
+dimensions:
+	time = 1 ;
+	y = 21 ;
+	x = 29 ;
+variables:
+	int time(time) ;
+		time:long_name = "time" ;
+		time:calendar = "gregorian" ;
+		time:units = "hours since 2026-01-01 18:00:00" ;
+	short crs ;
+		crs:grid_mapping_name = "polar_stereographic" ;
+		crs:straight_vertical_longitude_from_pole = 10. ;
+		crs:latitude_of_projection_origin = 90. ;
+		crs:standard_parallel = 60. ;
+		crs:earth_radius = 6371220. ;
+	float y(y) ;
+		y:standard_name = "projection_y_coordinate" ;
+		y:units = "m" ;
+		y:axis = "Y" ;
+	float x(x) ;
+		x:standard_name = "projection_x_coordinate" ;
+		x:units = "m" ;
+		x:axis = "X" ;
+	float lat(y, x) ;
+		lat:standard_name = "latitude" ;
+		lat:long_name = "latitude" ;
+		lat:units = "degrees_north" ;
+	float lon(y, x) ;
+		lon:standard_name = "longitude" ;
+		lon:long_name = "longitude" ;
+		lon:units = "degrees_east" ;
+	float air_temperature_4(time, y, x) ;
+		air_temperature_4:units = "K" ;
+		air_temperature_4:_FillValue = 32700.f ;
+		air_temperature_4:missing_value = 32700.f ;
+		air_temperature_4:grid_mapping = "crs" ;
+		air_temperature_4:standard_name = "air_temperature" ;
+		air_temperature_4:long_name = "Air temperature" ;
+		air_temperature_4:coordinates = "lat lon" ;
+
+// global attributes:
+		:Conventions = "CF-1.6" ;
+		:title = "<title>" ;
+		:institution = "fmi.fi" ;
+		:source = "<producer>" ;
+data:
+
+ time = 0 ;
+
+ y = -6872368, -6512201, -6152033, -5791866, -5431698, -5071530, -4711362, 
+    -4351195, -3991027, -3630859, -3270692, -2910524, -2550356, -2190188, 
+    -1830021, -1469853, -1109686, -749517.8, -389350.1, -29182.41, 330985.3 ;
+
+ x = -4679460, -4367588, -4055716, -3743844, -3431973, -3120101, -2808230, 
+    -2496358, -2184486, -1872615, -1560743, -1248872, -937000.1, -625128.6, 
+    -313256.9, -1385.343, 310486.2, 622357.9, 934229.4, 1246101, 1557973, 
+    1869844, 2181716, 2493588, 2805459, 3117330, 3429202, 3741074, 4052946 ;
+}
