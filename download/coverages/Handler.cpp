@@ -13,6 +13,7 @@
 #include "../Config.h"
 #include "../DataStreamer.h"
 #include "../Datum.h"
+#include "../GridEnvelope.h"
 #include "../Tools.h"
 #include "ParamConfig.h"
 #include "Query.h"
@@ -29,6 +30,9 @@
 #include <fmt/format.h>
 #include <gis/ProjInfo.h>
 #include <grid-files/common/Coordinate.h>
+#include <grid-files/grib2/GridDefinition.h>
+#include <grid-files/grid/Typedefs.h>
+#include <grid-files/identification/GridDef.h>
 #include <json/version.h>
 #include <macgyver/Cancellation.h>
 #include <macgyver/CharsetTools.h>
@@ -1459,7 +1463,24 @@ Json::Value querydataExtent(const Engine::Querydata::MetaData& md)
   auto& spatial = extent["spatial"];
   const auto& lon = md.wgs84Envelope.getRangeLon();
   const auto& lat = md.wgs84Envelope.getRangeLat();
-  spatial["bbox"].append(bboxValue(lon.getMin(), lat.getMin(), lon.getMax(), lat.getMax()));
+
+  // The longitudes of a grid in the Pacific view are 0...360. A box crossing the antimeridian
+  // has minx > maxx, as in OGC API - Common
+  double west = lon.getMin();
+  double east = lon.getMax();
+  if (east - west >= 359)
+  {
+    west = -180;
+    east = 180;
+  }
+  else if (east > 180)
+  {
+    east -= 360;
+    if (west >= 180)
+      west -= 360;
+  }
+
+  spatial["bbox"].append(bboxValue(west, lat.getMin(), east, lat.getMax()));
   spatial["crs"] = "http://www.opengis.net/def/crs/OGC/1.3/CRS84";
 
   auto& grid = extent["x-smartmet-grid"];
@@ -1535,6 +1556,50 @@ std::optional<Engine::Querydata::MetaData> querydataMetadata(
   return md;
 }
 
+// The envelope of the corners of a grid
+LonLatEnvelope cornerEnvelope(const Engine::Grid::MetaData& md)
+{
+  // The west edge from the left corners and the east edge from the right ones: taking the
+  // extremes of all the corners fails for grids crossing the antimeridian, and for global
+  // grids whose corners are at 0 and 359.9 (= -0.1) degrees
+  LonLatEnvelope e;
+  e.west = std::min(md.latlon_bottomLeft.x(), md.latlon_topLeft.x());
+  e.east = std::max(md.latlon_bottomRight.x(), md.latlon_topRight.x());
+  if (e.east <= e.west)
+    e.east += 360;
+  e.south = 90;
+  e.north = -90;
+  for (const auto& c :
+       {md.latlon_bottomLeft, md.latlon_bottomRight, md.latlon_topLeft, md.latlon_topRight})
+  {
+    e.south = std::min(e.south, c.y());
+    e.north = std::max(e.north, c.y());
+  }
+  return e;
+}
+
+// The envelope of the edges of a grid which is not a longitude-latitude grid: the edges of a
+// projected or a rotated grid reach beyond its corners, and the grid may contain a pole
+std::optional<LonLatEnvelope> edgeEnvelope(const Engine::Grid::MetaData& md)
+{
+  try
+  {
+    if (md.projectionId == T::GridProjectionValue::LatLon)
+      return {};
+
+    const auto grid = Identification::gridDef.getGrib2DefinitionByGeometryId(md.geometryId);
+    if (!grid)
+      return {};
+
+    return gridEnvelope(*grid);
+  }
+  catch (...)
+  {
+    Fmi::rethrow_if_cancelled();
+    return {};
+  }
+}
+
 // The longitude-latitude bounding box of grids
 struct LonLatBox
 {
@@ -1545,14 +1610,11 @@ struct LonLatBox
 
   void add(const Engine::Grid::MetaData& md)
   {
-    // The west edge from the left corners and the east edge from the right ones: taking the
-    // extremes of all the corners fails for grids crossing the antimeridian, and for global
-    // grids whose corners are at 0 and 359.9 (= -0.1) degrees
-    const double west = std::min(md.latlon_bottomLeft.x(), md.latlon_topLeft.x());
-    double east = std::max(md.latlon_bottomRight.x(), md.latlon_topRight.x());
-    if (east <= west)
-      east += 360;
-    if (east - west >= 359)
+    auto e = edgeEnvelope(md);
+    if (!e)
+      e = cornerEnvelope(md);
+
+    if (e->east - e->west >= 359)
     {
       xmin = -180;
       xmax = 180;
@@ -1560,15 +1622,11 @@ struct LonLatBox
     else
     {
       // A box crossing the antimeridian has minx > maxx, as in OGC API - Common
-      xmin = std::min(xmin, west);
-      xmax = std::max(xmax, east > 180 ? east - 360 : east);
+      xmin = std::min(xmin, e->west);
+      xmax = std::max(xmax, e->east > 180 ? e->east - 360 : e->east);
     }
-    for (const auto& c :
-         {md.latlon_bottomLeft, md.latlon_bottomRight, md.latlon_topLeft, md.latlon_topRight})
-    {
-      ymin = std::min(ymin, c.y());
-      ymax = std::max(ymax, c.y());
-    }
+    ymin = std::min(ymin, e->south);
+    ymax = std::max(ymax, e->north);
   }
 };
 
@@ -1656,7 +1714,6 @@ Json::Value gridExtent(const std::list<Engine::Grid::MetaData>& metadata)
   {
     if (md.analysisTime != latest)
       continue;
-    box.add(md);
     times.insert(md.times.begin(), md.times.end());
     if (level_name.empty() || level_name == md.levelName)
     {
@@ -1664,7 +1721,10 @@ Json::Value gridExtent(const std::list<Engine::Grid::MetaData>& metadata)
       levels.insert(md.levels.begin(), md.levels.end());
     }
     if (geometries.insert(md.geometryId).second)
+    {
+      box.add(md);
       grids.append(gridGeometry(md));
+    }
   }
   if (box.ymin > box.ymax)
     return extent;

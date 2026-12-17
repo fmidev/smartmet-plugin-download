@@ -9,6 +9,110 @@ Content-Type: application/json
       [
         "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
       ],
+      "description" : "Coverage collection for producer ANTIMERIDIAN",
+      "extent" : 
+      {
+        "spatial" : 
+        {
+          "bbox" : 
+          [
+            [
+              165.80327869175403,
+              59.999999999999993,
+              -169.69995579346877,
+              69.156719062207841
+            ]
+          ],
+          "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+        },
+        "temporal" : 
+        {
+          "grid" : 
+          {
+            "cellsCount" : 1,
+            "coordinates" : 
+            [
+              "2026-01-01T18:00:00Z"
+            ]
+          },
+          "interval" : 
+          [
+            [
+              "2026-01-01T18:00:00Z",
+              "2026-01-01T18:00:00Z"
+            ]
+          ],
+          "trs" : "http://www.opengis.net/def/uom/ISO-8601/0/Gregorian",
+          "x-smartmet-origintime" : "2026-01-01T12:00:00Z"
+        },
+        "x-smartmet-grids" : 
+        [
+          {
+            "corners" : 
+            {
+              "bottomleft" : 
+              [
+                170.0,
+                59.999999999999993
+              ],
+              "bottomright" : 
+              [
+                -172.78091184451401,
+                60.209896673847496
+              ],
+              "topleft" : 
+              [
+                165.80327869175403,
+                68.515171944451481
+              ],
+              "topright" : 
+              [
+                -169.69995579346877,
+                68.823003578934987
+              ]
+            },
+            "geometry" : 5933,
+            "height" : 20,
+            "projection" : "PolarStereographic",
+            "width" : 20,
+            "wkt" : "PROJCS[\"unnamed\",GEOGCS[\"UNKNOWN\",DATUM[\"UNKNOWN\",SPHEROID[\"UNKNOWN\",6367470,0]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",60],PARAMETER[\"central_meridian\",180],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"Meter\",1],AXIS[\"Easting\",SOUTH],AXIS[\"Northing\",SOUTH]]"
+          }
+        ]
+      },
+      "id" : "ANTIMERIDIAN",
+      "links" : 
+      [
+        {
+          "href" : "/coverages/collections/ANTIMERIDIAN",
+          "rel" : "self",
+          "type" : "application/json"
+        },
+        {
+          "href" : "/coverages/collections/ANTIMERIDIAN/coverage",
+          "rel" : "http://www.opengis.net/def/rel/ogc/1.0/coverage",
+          "type" : "application/netcdf"
+        },
+        {
+          "href" : "/coverages/collections/ANTIMERIDIAN/schema",
+          "rel" : "describedby",
+          "type" : "application/json"
+        }
+      ],
+      "outputFormats" : 
+      [
+        "application/x-grib2",
+        "application/x-grib",
+        "application/netcdf",
+        "image/tiff",
+        "application/x-fmi-querydata"
+      ],
+      "title" : "ANTIMERIDIAN"
+    },
+    {
+      "crs" : 
+      [
+        "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+      ],
       "description" : "Coverage collection for producer CLIMATE_TMAX",
       "extent" : 
       {
@@ -20,7 +124,7 @@ Content-Type: application/json
               15.487520149340826,
               59.610500000000002,
               33.185546172834073,
-              70.040750146213753
+              70.154631992724404
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -225,7 +329,7 @@ Content-Type: application/json
               -61.758418942696963,
               25.0,
               79.771636697348356,
-              56.975471034112864
+              78.295212598470314
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -493,7 +597,7 @@ Content-Type: application/json
               -9.1163849214450465,
               51.299999999999997,
               49.046317958153935,
-              70.205383946081497
+              72.65449464867271
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -953,6 +1057,110 @@ Content-Type: application/json
       [
         "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
       ],
+      "description" : "Coverage collection for producer NORTH_POLE",
+      "extent" : 
+      {
+        "spatial" : 
+        {
+          "bbox" : 
+          [
+            [
+              -180.0,
+              77.097730785679857,
+              180.0,
+              90.0
+            ]
+          ],
+          "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+        },
+        "temporal" : 
+        {
+          "grid" : 
+          {
+            "cellsCount" : 1,
+            "coordinates" : 
+            [
+              "2026-01-01T18:00:00Z"
+            ]
+          },
+          "interval" : 
+          [
+            [
+              "2026-01-01T18:00:00Z",
+              "2026-01-01T18:00:00Z"
+            ]
+          ],
+          "trs" : "http://www.opengis.net/def/uom/ISO-8601/0/Gregorian",
+          "x-smartmet-origintime" : "2026-01-01T12:00:00Z"
+        },
+        "x-smartmet-grids" : 
+        [
+          {
+            "corners" : 
+            {
+              "bottomleft" : 
+              [
+                -135.00000047991708,
+                77.097730892839934
+              ],
+              "bottomright" : 
+              [
+                135.0,
+                77.097730785679857
+              ],
+              "topleft" : 
+              [
+                -44.999999999999993,
+                77.097730999999996
+              ],
+              "topright" : 
+              [
+                45.000000479917055,
+                77.097730892839934
+              ]
+            },
+            "geometry" : 5931,
+            "height" : 20,
+            "projection" : "PolarStereographic",
+            "width" : 20,
+            "wkt" : "PROJCS[\"unnamed\",GEOGCS[\"UNKNOWN\",DATUM[\"UNKNOWN\",SPHEROID[\"UNKNOWN\",6367470,0]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",60],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"Meter\",1],AXIS[\"Easting\",SOUTH],AXIS[\"Northing\",SOUTH]]"
+          }
+        ]
+      },
+      "id" : "NORTH_POLE",
+      "links" : 
+      [
+        {
+          "href" : "/coverages/collections/NORTH_POLE",
+          "rel" : "self",
+          "type" : "application/json"
+        },
+        {
+          "href" : "/coverages/collections/NORTH_POLE/coverage",
+          "rel" : "http://www.opengis.net/def/rel/ogc/1.0/coverage",
+          "type" : "application/netcdf"
+        },
+        {
+          "href" : "/coverages/collections/NORTH_POLE/schema",
+          "rel" : "describedby",
+          "type" : "application/json"
+        }
+      ],
+      "outputFormats" : 
+      [
+        "application/x-grib2",
+        "application/x-grib",
+        "application/netcdf",
+        "image/tiff",
+        "application/x-fmi-querydata"
+      ],
+      "title" : "NORTH_POLE"
+    },
+    {
+      "crs" : 
+      [
+        "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+      ],
       "description" : "Coverage collection for producer NS_LCC",
       "extent" : 
       {
@@ -964,7 +1172,7 @@ Content-Type: application/json
               6.7743109999999982,
               55.999999738645506,
               21.829170379106799,
-              61.421690082398996
+              61.595453339463546
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -1276,7 +1484,7 @@ Content-Type: application/json
               -9.1163845586004602,
               51.299999999999997,
               49.046318417340181,
-              70.205383570663528
+              72.654494394327514
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -1377,7 +1585,7 @@ Content-Type: application/json
               -9.1163845586004602,
               51.299999999999997,
               49.046318417340181,
-              70.205383570663528
+              72.654494394327514
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -1744,6 +1952,110 @@ Content-Type: application/json
       [
         "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
       ],
+      "description" : "Coverage collection for producer SOUTH_POLE",
+      "extent" : 
+      {
+        "spatial" : 
+        {
+          "bbox" : 
+          [
+            [
+              -180.0,
+              -90.0,
+              180.0,
+              -77.097730785679857
+            ]
+          ],
+          "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+        },
+        "temporal" : 
+        {
+          "grid" : 
+          {
+            "cellsCount" : 1,
+            "coordinates" : 
+            [
+              "2026-01-01T18:00:00Z"
+            ]
+          },
+          "interval" : 
+          [
+            [
+              "2026-01-01T18:00:00Z",
+              "2026-01-01T18:00:00Z"
+            ]
+          ],
+          "trs" : "http://www.opengis.net/def/uom/ISO-8601/0/Gregorian",
+          "x-smartmet-origintime" : "2026-01-01T12:00:00Z"
+        },
+        "x-smartmet-grids" : 
+        [
+          {
+            "corners" : 
+            {
+              "bottomleft" : 
+              [
+                -135.0,
+                -77.097730999999996
+              ],
+              "bottomright" : 
+              [
+                134.99999952008295,
+                -77.097730892839934
+              ],
+              "topleft" : 
+              [
+                -44.999999520082945,
+                -77.097730892839934
+              ],
+              "topright" : 
+              [
+                45.0,
+                -77.097730785679857
+              ]
+            },
+            "geometry" : 5932,
+            "height" : 20,
+            "projection" : "PolarStereographic",
+            "width" : 20,
+            "wkt" : "PROJCS[\"unnamed\",GEOGCS[\"UNKNOWN\",DATUM[\"UNKNOWN\",SPHEROID[\"UNKNOWN\",6367470,0]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",-60],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"Meter\",1],AXIS[\"Easting\",NORTH],AXIS[\"Northing\",NORTH]]"
+          }
+        ]
+      },
+      "id" : "SOUTH_POLE",
+      "links" : 
+      [
+        {
+          "href" : "/coverages/collections/SOUTH_POLE",
+          "rel" : "self",
+          "type" : "application/json"
+        },
+        {
+          "href" : "/coverages/collections/SOUTH_POLE/coverage",
+          "rel" : "http://www.opengis.net/def/rel/ogc/1.0/coverage",
+          "type" : "application/netcdf"
+        },
+        {
+          "href" : "/coverages/collections/SOUTH_POLE/schema",
+          "rel" : "describedby",
+          "type" : "application/json"
+        }
+      ],
+      "outputFormats" : 
+      [
+        "application/x-grib2",
+        "application/x-grib",
+        "application/netcdf",
+        "image/tiff",
+        "application/x-fmi-querydata"
+      ],
+      "title" : "SOUTH_POLE"
+    },
+    {
+      "crs" : 
+      [
+        "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+      ],
       "description" : "Coverage collection for producer TOSUMMERTIME",
       "extent" : 
       {
@@ -1755,7 +2067,7 @@ Content-Type: application/json
               -9.1163845586004602,
               51.299999999999997,
               49.046318417340181,
-              70.205383570663528
+              72.654494394327514
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -1928,7 +2240,7 @@ Content-Type: application/json
               -9.1163845586004602,
               51.299999999999997,
               49.046318417340181,
-              70.205383570663528
+              72.654494394327514
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -2101,7 +2413,7 @@ Content-Type: application/json
               15.044468705551003,
               57.930000000000007,
               34.914683146971619,
-              69.005902595395412
+              69.31262654295881
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -2202,7 +2514,7 @@ Content-Type: application/json
               -85.429282868832303,
               24.660448174131798,
               92.685097762210603,
-              74.039420990682927
+              87.500000000000057
             ]
           ],
           "crs" : "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
@@ -2286,6 +2598,78 @@ Content-Type: application/json
         "application/x-fmi-querydata"
       ],
       "title" : "WEEKLYCLIMATOLOGY"
+    },
+    {
+      "crs" : 
+      [
+        "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+      ],
+      "description" : "Coverage collection for producer arctic",
+      "extent" : {},
+      "id" : "arctic",
+      "links" : 
+      [
+        {
+          "href" : "/coverages/collections/arctic",
+          "rel" : "self",
+          "type" : "application/json"
+        },
+        {
+          "href" : "/coverages/collections/arctic/coverage",
+          "rel" : "http://www.opengis.net/def/rel/ogc/1.0/coverage",
+          "type" : "application/netcdf"
+        },
+        {
+          "href" : "/coverages/collections/arctic/schema",
+          "rel" : "describedby",
+          "type" : "application/json"
+        }
+      ],
+      "outputFormats" : 
+      [
+        "application/x-grib2",
+        "application/x-grib",
+        "application/netcdf",
+        "image/tiff",
+        "application/x-fmi-querydata"
+      ],
+      "title" : "arctic"
+    },
+    {
+      "crs" : 
+      [
+        "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+      ],
+      "description" : "Coverage collection for producer bering",
+      "extent" : {},
+      "id" : "bering",
+      "links" : 
+      [
+        {
+          "href" : "/coverages/collections/bering",
+          "rel" : "self",
+          "type" : "application/json"
+        },
+        {
+          "href" : "/coverages/collections/bering/coverage",
+          "rel" : "http://www.opengis.net/def/rel/ogc/1.0/coverage",
+          "type" : "application/netcdf"
+        },
+        {
+          "href" : "/coverages/collections/bering/schema",
+          "rel" : "describedby",
+          "type" : "application/json"
+        }
+      ],
+      "outputFormats" : 
+      [
+        "application/x-grib2",
+        "application/x-grib",
+        "application/netcdf",
+        "image/tiff",
+        "application/x-fmi-querydata"
+      ],
+      "title" : "bering"
     },
     {
       "crs" : 
@@ -3713,6 +4097,42 @@ Content-Type: application/json
         "application/x-fmi-querydata"
       ],
       "title" : "radar_finland_rr1h"
+    },
+    {
+      "crs" : 
+      [
+        "http://www.opengis.net/def/crs/OGC/1.3/CRS84"
+      ],
+      "description" : "Coverage collection for producer rotated",
+      "extent" : {},
+      "id" : "rotated",
+      "links" : 
+      [
+        {
+          "href" : "/coverages/collections/rotated",
+          "rel" : "self",
+          "type" : "application/json"
+        },
+        {
+          "href" : "/coverages/collections/rotated/coverage",
+          "rel" : "http://www.opengis.net/def/rel/ogc/1.0/coverage",
+          "type" : "application/netcdf"
+        },
+        {
+          "href" : "/coverages/collections/rotated/schema",
+          "rel" : "describedby",
+          "type" : "application/json"
+        }
+      ],
+      "outputFormats" : 
+      [
+        "application/x-grib2",
+        "application/x-grib",
+        "application/netcdf",
+        "image/tiff",
+        "application/x-fmi-querydata"
+      ],
+      "title" : "rotated"
     }
   ],
   "links" : 

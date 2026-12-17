@@ -1,0 +1,3 @@
+GET /coverages/collections/ECMWF_EUROOPPA_PINTA/outline?crs=EPSG:4326 HTTP/1.0
+X-Test-Headers: Content-Type
+

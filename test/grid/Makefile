@@ -18,6 +18,11 @@ ECGMTA_GRIB := $(datadir)/smartmet/test/data/grib/ecgmta/ecgmta_pot_prcnt.grib
 
 NORTH_TO_SOUTH_DIR := $(CURDIR)/extra/north_to_south
 
+# Small polar stereographic grids with a pole in the middle of the grid and across the
+# antimeridian (extra/polar), for testing the areas of such grids
+
+POLAR_DIR := $(CURDIR)/extra/polar
+
 # Starts the Redis test database listening only on a Unix socket below /tmp
 GRID_TEST_REDIS ?= smartmet-grid-test-redis
 
@@ -63,6 +68,7 @@ start-redis-db:
 	$(MAKE) register-qdtools-data
 	$(MAKE) register-ecgmta-data
 	$(MAKE) register-north-to-south-data
+	$(MAKE) register-polar-data
 
 # Newer smartmet-qdtools-test-data packages ship the grib xz compressed. The grid
 # engine cannot read compressed files, so serve the test data from a local directory
@@ -134,6 +140,30 @@ register-north-to-south-data:
 	@$(GRID_TEST_REDIS) cli set test.producerCounter 16 > /dev/null
 	@$(GRID_TEST_REDIS) cli set test.generationCounter 17 > /dev/null
 	@$(GRID_TEST_REDIS) cli set test.fileCounter 24 > /dev/null
+
+# Register the polar stereographic grids around the poles and across the antimeridian. The
+# value of a grid point is 100 * latitude + longitude of the point.
+register-polar-data:
+	@echo "*** Registering the grids around the poles and across the antimeridian into the Redis database."
+	ln -s $(POLAR_DIR) $(LOCAL_DATA_DIR)/polar
+	cat extra/fmi_geometries_polar.csv >> cnf/grid/library/test/fmi_geometries.csv
+	@id=17; \
+	for grid in north_pole:5931 south_pole:5932 antimeridian:5933; do \
+	    name=$${grid%:*}; \
+	    geom=$${grid#*:}; \
+	    file=polar/$$name.grib; \
+	    size=$$(stat -c %s $(LOCAL_DATA_DIR)/$$file); \
+	    echo "$$name:$$geom" >> cnf/grid/engine/producers_test.csv; \
+	    echo "$$name;T-K;2;T-K;$$geom;1;0;00000;1;1;1;0;E;;;1;" >> cnf/grid/engine/mapping_fmi_test.csv; \
+	    $(GRID_TEST_REDIS) cli zadd test.producers 0 "$$id;$$name;$$name;;0;0" > /dev/null; \
+	    $(GRID_TEST_REDIS) cli zadd test.generations 0 "$$((id+1));0;$$id;$$name:20260101T120000;;20260101T120000;1;0;0" > /dev/null; \
+	    $(GRID_TEST_REDIS) cli zadd test.files 0 "$$((id+8));2;/$$file;$$id;$$((id+1));0;1;0;;" > /dev/null; \
+	    $(GRID_TEST_REDIS) cli zadd test.content 0 "$$((id+8));0;2;0;$$size;$$id;$$((id+1));0;20260101T180000;153;T-K;1000000004;VAR_192-0-4;VAR_192-0-4;4;Temperature;0;0;0;0;K;;0;-1;0;0;0;$$geom;;" > /dev/null; \
+	    id=$$((id+1)); \
+	done
+	@$(GRID_TEST_REDIS) cli set test.producerCounter 19 > /dev/null
+	@$(GRID_TEST_REDIS) cli set test.generationCounter 20 > /dev/null
+	@$(GRID_TEST_REDIS) cli set test.fileCounter 27 > /dev/null
 
 stop-redis-db:
 	$(GRID_TEST_REDIS) stop

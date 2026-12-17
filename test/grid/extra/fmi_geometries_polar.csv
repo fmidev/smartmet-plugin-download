@@ -1,0 +1,6 @@
+# Geometries of the polar stereographic test grids in extra/polar, see extra/polar/make_grids.cpp:
+# the poles in the middle of a grid and a grid across the antimeridian.
+#
+9;5931;TEST_PST_NORTH_POLE;20;20;-45.000000;77.097731;100000;100000;+x+y;0;60.0;Polar stereographic, the North Pole in the middle;
+9;5932;TEST_PST_SOUTH_POLE;20;20;-135.000000;-77.097731;100000;100000;+x+y;0;-60.0;Polar stereographic, the South Pole in the middle;
+9;5933;TEST_PST_ANTIMERIDIAN;20;20;170.000000;60.000000;50000;50000;+x+y;180;60.0;Polar stereographic across the antimeridian;
