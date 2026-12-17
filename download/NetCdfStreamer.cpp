@@ -38,6 +38,7 @@
 #include <spine/HTTP.h>
 #include <spine/Parameter.h>
 #include <spine/Thread.h>
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <cerrno>
@@ -1912,6 +1913,28 @@ void NetCdfStreamer::storeProjectedGridCoordinates(const T::Coordinate_vec& coor
   CHECK(lonVar.putVar(lon), "Failed to store longitude(y,x) coordinates");
 }
 
+namespace
+{
+// A coordinate variable must be monotonic. The longitudes of the grid points are -180...180:
+// the longitudes of an axis across the antimeridian continue eastwards beyond 180 degrees,
+// and an axis starting from the antimeridian starts from -180 degrees
+
+void unwrapLongitudeAxis(double* lon, size_t n)
+{
+  for (size_t i = 1; (i < n); i++)
+    if ((lon[i] - lon[i - 1]) < -180)
+    {
+      if (std::all_of(lon, lon + i, [](double value) { return (value >= 180); }))
+        std::for_each(lon, lon + i, [](double& value) { value -= 360; });
+      else
+        std::for_each(lon + i, lon + n, [](double& value) { value += 360; });
+
+      // An axis around the globe at most wraps once
+      return;
+    }
+}
+}  // namespace
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Store lat and lon coordinates of latlon or rotated latlon grid data
@@ -1959,6 +1982,8 @@ void NetCdfStreamer::storeLatLonGridCoordinates(const T::Coordinate_vec& coords,
 
     for (x = 0, n = 0; (x < xN); x += xStep, n++)
       lon[n] = coords[x].x();
+
+    unwrapLongitudeAxis(lon, n);
   }
   else
   {
