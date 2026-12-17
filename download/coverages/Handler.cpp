@@ -2134,16 +2134,21 @@ Rectangle cornerRectangle(const Json::Value& corners, const Transformation& forw
 // A point on an edge (0=south, 1=north, 2=west, 3=east) of a longitude-latitude box
 void boxEdgePoint(const Json::Value& b, int edge, double f, double& lon, double& lat)
 {
-  lon = b[0].asDouble() + f * (b[2].asDouble() - b[0].asDouble());
+  // The box goes eastwards from its west edge: the east edge of a box across the antimeridian
+  // is west of its west edge
+  const double west = b[0].asDouble();
+  const double east = (b[2].asDouble() < west ? b[2].asDouble() + 360 : b[2].asDouble());
+
+  lon = west + f * (east - west);
   lat = b[1].asDouble() + f * (b[3].asDouble() - b[1].asDouble());
   if (edge == 0)
     lat = b[1].asDouble();
   else if (edge == 1)
     lat = b[3].asDouble();
   else if (edge == 2)
-    lon = b[0].asDouble();
+    lon = west;
   else
-    lon = b[2].asDouble();
+    lon = east;
 }
 
 // The extent of the native longitude-latitude box in the output CRS
