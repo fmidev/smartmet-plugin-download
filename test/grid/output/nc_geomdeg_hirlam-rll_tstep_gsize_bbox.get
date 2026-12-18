@@ -16,12 +16,12 @@ variables:
 	float lat(lat) ;
 		lat:standard_name = "grid_latitude" ;
 		lat:units = "degrees" ;
-		lat:axis = "Lat" ;
+		lat:axis = "Y" ;
 		lat:long_name = "latitude" ;
 	float lon(lon) ;
 		lon:standard_name = "grid_longitude" ;
 		lon:units = "degrees" ;
-		lon:axis = "Lon" ;
+		lon:axis = "X" ;
 		lon:long_name = "longitude" ;
 	float air_temperature_1(time, lat, lon) ;
 		air_temperature_1:units = "K" ;

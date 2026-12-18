@@ -2090,8 +2090,8 @@ void NetCdfStreamer::storeLatLonGridCoordinates(const T::Coordinate_vec& coords,
   const auto* lonUnit =
       (itsGridMetaData.projType == T::GridProjectionValue::LatLon) ? "degrees_east" : "degrees";
 
-  latVar = addCoordVariable("lat", itsNY, ncFloat, latCoord, latUnit, "Lat", itsLatDim);
-  lonVar = addCoordVariable("lon", itsNX, ncFloat, lonCoord, lonUnit, "Lon", itsLonDim);
+  latVar = addCoordVariable("lat", itsNY, ncFloat, latCoord, latUnit, "Y", itsLatDim);
+  lonVar = addCoordVariable("lon", itsNX, ncFloat, lonCoord, lonUnit, "X", itsLonDim);
 
   if (itsGridMetaData.projType == T::GridProjectionValue::LatLon)
   {
