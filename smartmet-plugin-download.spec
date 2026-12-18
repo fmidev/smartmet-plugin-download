@@ -119,7 +119,7 @@ rm -rf $RPM_BUILD_ROOT
 - An area whose corners are undefined is an error
 - NetCDF describes oblique stereographic areas with the CF stereographic grid mapping instead of polar_stereographic
 - GRIB rejects oblique and south polar stereographic areas before setting the grid
-- Requires newbase 26.12.18 for oblique stereographic areas
+- Requires newbase 26.12.18 for oblique stereographic areas and for exact rotated latlon coordinates
 - NetCDF output of rotated latlon querydata, which the coverages of the producers advertised but failed with "Unsupported projection in input data". The grid has rotated latitude and longitude axes and the coordinate reference system in rotated degrees as for grid data
 - NetCDF output of latlon and rotated latlon grid data has the CF axis attributes "Y" and "X" for the latitude and the longitude instead of "Lat" and "Lon", which CF does not allow, as the output of querydata has
 
