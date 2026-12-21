@@ -2,7 +2,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
-Version: 26.12.18
+Version: 26.12.21
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -27,7 +27,7 @@ BuildRequires: eccodes-devel >= 2.48.0
 BuildRequires: jsoncpp-devel >= 1.8.4
 BuildRequires: libconfig17 >= 1.7.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
-BuildRequires: smartmet-library-gis-devel >= 26.12.18
+BuildRequires: smartmet-library-gis-devel >= 26.12.21-2
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-timeseries-devel >= 26.12.3
 BuildRequires: smartmet-library-newbase-devel >= 26.12.18
@@ -48,7 +48,7 @@ Requires: jasper-libs
 Requires: smartmet-library-macgyver >= 26.12.3
 Requires: smartmet-library-timeseries >= 26.12.3
 Requires: smartmet-library-spine >= 26.12.3
-Requires: smartmet-library-gis >= 26.12.18
+Requires: smartmet-library-gis >= 26.12.21-2
 Requires: smartmet-swagger-ui
 Requires: smartmet-library-newbase >= 26.12.18
 Requires: smartmet-engine-querydata >= 26.12.3-2
@@ -116,6 +116,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.download.json
 
 %changelog
+* Mon Dec 21 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.21-1.fmi
+- Register the GDAL drivers through Fmi::gdalRegisterAll(): concurrent GDALAllRegister() calls from parallel engine and plugin threads corrupted the heap
+- Link with smartmet-library-gis for it
+
 * Fri Dec 18 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.18-1.fmi
 - Fixed projected areas around or near a pole, such as the native area of polar data or EPSG:3413, to be accepted: the requests failed with "Area is flipped", which applies to geographic areas only
 - An area whose corners are undefined is an error
