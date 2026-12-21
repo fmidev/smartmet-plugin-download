@@ -29,6 +29,7 @@ LIBS += $(PREFIX_LDFLAGS) \
 	-lsmartmet-grid-files \
 	-lsmartmet-timeseries \
 	-lsmartmet-spine \
+	-lsmartmet-gis \
 	-lsmartmet-newbase \
 	-lsmartmet-macgyver \
 	 $(REQUIRED_LIBS) \

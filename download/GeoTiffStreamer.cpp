@@ -12,6 +12,7 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/thread.hpp>
 #include <gis/CoordinateMatrix.h>
+#include <gis/GdalRegister.h>
 #include <gis/SpatialReference.h>
 #include <grid-content/queryServer/definition/ParameterValues.h>
 #include <grid-content/queryServer/definition/Query.h>
@@ -491,7 +492,7 @@ void GeoTiffStreamer::writeFile()
   {
     Spine::WriteLock lock(myGdalMutex);
 
-    GDALAllRegister();
+    Fmi::gdalRegisterAll();
 
     GDALDriver* driver = GetGDALDriverManager()->GetDriverByName("GTiff");
     if (!driver)
