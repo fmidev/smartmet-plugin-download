@@ -644,7 +644,9 @@ string crsToProjection(const string &crs)
     return lcrs;
 
   OGRSpatialReference srs;
-  if (srs.SetFromUserInput(crs.c_str()) != OGRERR_NONE)
+  if (srs.SetFromUserInput(crs.c_str(),
+                           OGRSpatialReference::SET_FROM_USER_INPUT_LIMITATIONS_get()) !=
+      OGRERR_NONE)
     throw Fmi::Exception(BCP, "Unsupported crs '" + crs + "'")
         .addParameter("GDAL error", CPLGetLastErrorMsg());
 
@@ -2022,7 +2024,9 @@ std::unique_ptr<OGRSpatialReference> spatialReference(const string& desc)
   else if (d.find("CRS84") != string::npos)
     d = "EPSG:4326";
   auto srs = std::make_unique<OGRSpatialReference>();
-  if (srs->SetFromUserInput(d.c_str()) != OGRERR_NONE)
+  if (srs->SetFromUserInput(d.c_str(),
+                            OGRSpatialReference::SET_FROM_USER_INPUT_LIMITATIONS_get()) !=
+      OGRERR_NONE)
     throw Fmi::Exception(BCP, "Unsupported crs '" + desc + "'")
         .addParameter("GDAL error", CPLGetLastErrorMsg());
   srs->SetAxisMappingStrategy(OAMS_TRADITIONAL_GIS_ORDER);

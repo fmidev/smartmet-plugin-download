@@ -5729,7 +5729,9 @@ void DataStreamer::getGridBBox()
       }
 
     OGRSpatialReference toSRS;
-    OGRErr err = toSRS.SetFromUserInput(itsReqParams.projection.c_str());
+    OGRErr err =
+        toSRS.SetFromUserInput(itsReqParams.projection.c_str(),
+                               OGRSpatialReference::SET_FROM_USER_INPUT_LIMITATIONS_get());
 
     if (err != OGRERR_NONE)
       throw Fmi::Exception(BCP, "Could not initialize target crs: " + itsReqParams.projection)
@@ -5831,7 +5833,9 @@ void DataStreamer::getGridBBoxFromUserBBox()
     ring.segmentize(0.5);  // densify edges so the projected envelope captures curvature
 
     OGRSpatialReference toSRS;
-    if (toSRS.SetFromUserInput(itsReqParams.projection.c_str()) != OGRERR_NONE)
+    if (toSRS.SetFromUserInput(itsReqParams.projection.c_str(),
+                               OGRSpatialReference::SET_FROM_USER_INPUT_LIMITATIONS_get()) !=
+        OGRERR_NONE)
       throw Fmi::Exception(BCP, "Could not initialize target crs: " + itsReqParams.projection)
           .addParameter("GDAL error", CPLGetLastErrorMsg());
 
