@@ -373,6 +373,15 @@ void GeoTiffStreamer::captureGridGeometry(const QueryServer::Query& gridQuery)
     {
       p0 = NFmiPoint(coords[0].x(), coords[0].y());
       pN = NFmiPoint(coords[coords.size() - 1].x(), coords[coords.size() - 1].y());
+
+      // The longitudes of a grid crossing the 180th meridian must increase continuously
+
+      if ((xN > 1) && (pN.X() < p0.X()))
+      {
+        double lonStep = coords[1].x() - coords[0].x();
+        if ((lonStep > 0) || (lonStep < -180))
+          pN = NFmiPoint(pN.X() + 360, pN.Y());
+      }
     }
 
     double stepX = xStep * ((itsWidth > 1) ? ((pN.X() - p0.X()) / (xN - 1)) : 0.0);
