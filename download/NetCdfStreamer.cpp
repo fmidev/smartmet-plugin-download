@@ -66,7 +66,8 @@
 
 namespace
 {
-// NcFile::Open does not seem to be thread safe
+// The NetCDF library is not thread safe, even separate files share global data structures.
+// The mutex must be held during all calls to the library.
 SmartMet::Spine::MutexType myFileOpenMutex;
 }  // namespace
 
@@ -184,6 +185,13 @@ NetCdfStreamer::~NetCdfStreamer()
   if (itsStream.is_open())
     itsStream.close();
 
+  if (itsFile)
+  {
+    // Closes the file if it is still open
+    Spine::WriteLock lock(myFileOpenMutex);
+    itsFile.reset();
+  }
+
   unlink(itsFilename.c_str());
 }
 
@@ -266,7 +274,10 @@ void NetCdfStreamer::loadFile()
   if (!itsFile)
     throw Fmi::Exception(BCP, "Netcdf file object is unset");
 
-  itsFile->close();
+  {
+    Spine::WriteLock lock(myFileOpenMutex);
+    itsFile->close();
+  }
 
   itsStream.open(itsFilename, ifstream::in | ifstream::binary);
 
@@ -2881,8 +2892,10 @@ void NetCdfStreamer::storeParamValues()
     offsets.push_back(0);
     edges.push_back(nX);  // X dimension, edge length nX
 
-    itsVarIterator->putVar(offsets, edges, values.get());
-
+    {
+      Spine::WriteLock lock(myFileOpenMutex);
+      itsVarIterator->putVar(offsets, edges, values.get());
+    }
   }
   catch (...)
   {
