@@ -1364,7 +1364,12 @@ void GribStreamer::setLevelAndParameterToGrib(int level,
           paramIdx = it->second;
 
           if (paramName == itsPreviousParam)
+          {
+            // The named settings of the producer have just overwritten the centre
+            if (paramIdx < pTable.size() && !pTable[paramIdx].itsCentre.empty())
+              gset(itsGribHandle, "centre", pTable[paramIdx].itsCentre);
             return;
+          }
         }
       }
 
