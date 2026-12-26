@@ -1358,11 +1358,12 @@ void CoveragesHandler::handleLandingPage(const Spine::HTTP::Request &theRequest,
     if (itsApi->settings().ui)
       links.append(Spine::OpenAPI::serviceDocLink(base));
   }
-  links.append(makeLink(base + "/conformance",
-                        Spine::OpenAPI::REL_CONFORMANCE,
-                        "application/json",
-                        "Conformance declaration"));
-  links.append(makeLink(base + "/collections", "data", "application/json", "Collections"));
+  // OGC API - Common requires the URI relation types, some clients look for the short ones
+  for (const char *rel : {Spine::OpenAPI::REL_CONFORMANCE, "conformance"})
+    links.append(
+        makeLink(base + "/conformance", rel, "application/json", "Conformance declaration"));
+  for (const char *rel : {Spine::OpenAPI::REL_DATA, "data"})
+    links.append(makeLink(base + "/collections", rel, "application/json", "Collections"));
 
   setJsonResponse(theResponse, doc);
 }

@@ -50,7 +50,10 @@ The conformance declaration lists the implemented conformance classes:
 configuration: the collections, the output formats each producer allows, the
 OGC parameters and the download plugin options accepted as extensions (marked
 `x-fmi-extension`). The landing page links it with `rel=service-desc`, and the
-documentation page `/coverages/api/docs` with `rel=service-doc`.
+documentation page `/coverages/api/docs` with `rel=service-doc`. The conformance
+declaration and the collections are linked both with the relation type URIs OGC API - Common
+requires (`http://www.opengis.net/def/rel/ogc/1.0/conformance` and `.../data`) and with the
+short types `conformance` and `data`.
 
 The documentation page shows the executed request with its full URL, and as bash (curl),
 Python, R and JavaScript snippets. When the request has a time window (`datetime=start/end`,
