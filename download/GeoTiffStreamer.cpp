@@ -9,8 +9,7 @@
 #include "Query.h"
 #include "Resources.h"
 #include "Tools.h"
-#include <boost/lexical_cast.hpp>
-#include <boost/thread.hpp>
+#include <fmt/format.h>
 #include <gis/CoordinateMatrix.h>
 #include <gis/GdalRegister.h>
 #include <gis/SpatialReference.h>
@@ -31,6 +30,7 @@
 #include <spine/HTTP.h>
 #include <spine/Parameter.h>
 #include <spine/Thread.h>
+#include <atomic>
 #include <cmath>
 #include <cpl_error.h>
 #include <gdal_priv.h>
@@ -44,6 +44,14 @@ namespace
 {
 // GDAL driver registration and GTiff file creation are not guaranteed thread safe
 SmartMet::Spine::MutexType myGdalMutex;
+
+// A unique name for each streamer. The thread is not enough, a streamer may be created while an
+// earlier one from the same thread is still sending its file.
+std::string temporaryFileName(const std::string& theDirectory)
+{
+  static std::atomic<unsigned long> counter{0};
+  return fmt::format("{}/dls_{}_{}.tif", theDirectory, getpid(), ++counter);
+}
 }  // namespace
 
 using namespace std;
@@ -60,8 +68,7 @@ GeoTiffStreamer::GeoTiffStreamer(const Spine::HTTP::Request& req,
                                  const Producer& producer,
                                  const ReqParams& reqParams)
     : DataStreamer(req, config, query, producer, reqParams),
-      itsFilename(config.getTempDirectory() + "/dls_" + boost::lexical_cast<string>((int)getpid()) +
-                  "_" + boost::lexical_cast<string>(boost::this_thread::get_id()) + ".tif")
+      itsFilename(temporaryFileName(config.getTempDirectory()))
 {
 }
 
