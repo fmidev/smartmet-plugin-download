@@ -2,8 +2,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
-Version: 26.12.26
-Release: 2%{?dist}.fmi
+Version: 26.12.28
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-download
@@ -116,6 +116,12 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.download.json
 
 %changelog
+* Mon Dec 28 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.28-1.fmi
+- The NetCDF mutex is held during all calls to the library, which is not thread safe
+- A unique temporary file name is used for each GeoTIFF response
+- Fixed the GeoTIFF geometry of latlon grids crossing the 180th meridian
+- The centre of the parameter is kept in GRIB messages after the first timestep
+
 * Sat Dec 26 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.26-2.fmi
 - The Coverages landing page gives the conformance and data links with both the OGC relation type URIs and the short relation types
 - The projection and crs options accept definitions only, not files or URLs
