@@ -1,0 +1,3 @@
+GET	/coverages/collections/pal_skandinavia_dl/coverage?properties=4&f=grib2&datetime=2013-09-17T10:00:00Z&bbox-crs=foo&crs=EPSG:4326&scale-size=20,20 HTTP/1.0
+X-Test-Headers: Content-Type,Content-Crs,Content-Bbox,Content-Datetime
+

@@ -344,6 +344,17 @@ void setRangeParameters(Spine::HTTP::Request &dlReq,
     dlReq.setParameter(highName, range[1]);
 }
 
+// The spatial axes of the subset options
+struct SpatialSubset
+{
+  vector<string> x;         // Range of Lon or E
+  vector<string> y;         // Range of Lat or N
+  bool geographic = false;  // Lat or Lon given
+  bool projected = false;   // E or N given
+
+  bool given() const { return geographic || projected; }
+};
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Parse OGC subset parameter
@@ -362,10 +373,7 @@ void setRangeParameters(Spine::HTTP::Request &dlReq,
  */
 // ----------------------------------------------------------------------
 
-void parseSubset(const string &subset,
-                 Spine::HTTP::Request &dlReq,
-                 vector<string> &latRange,
-                 vector<string> &lonRange)
+void parseSubset(const string &subset, Spine::HTTP::Request &dlReq, SpatialSubset &spatial)
 {
   // Split on comma for multiple axes: subset=pressure(500:850),time("2024-01-01":"2024-01-02")
   vector<string> axisDefs;
@@ -401,6 +409,9 @@ void parseSubset(const string &subset,
     }
     else if (axisName == "time")
     {
+      if (dlReq.getParameter("datetime"))
+        throw Fmi::Exception(BCP, "Cannot specify datetime and subset axis time simultaneously");
+
       // Range: t1:t2 or single value
       if (range.size() == 2)
         setRangeParameters(dlReq, range, "starttime", "endtime");
@@ -410,10 +421,16 @@ void parseSubset(const string &subset,
         dlReq.setParameter("endtime", range[0]);
       }
     }
-    else if (axisName == "lat")
-      latRange = range;
-    else if (axisName == "lon")
-      lonRange = range;
+    else if (axisName == "lat" || axisName == "lon")
+    {
+      spatial.geographic = true;
+      (axisName == "lat" ? spatial.y : spatial.x) = range;
+    }
+    else if (axisName == "n" || axisName == "e")
+    {
+      spatial.projected = true;
+      (axisName == "n" ? spatial.y : spatial.x) = range;
+    }
     else
     {
       throw Fmi::Exception(BCP, "Unsupported subset axis: " + axisName);
@@ -421,23 +438,31 @@ void parseSubset(const string &subset,
   }
 }
 
-// Set the bbox of Lat and Lon subset ranges: the same area as bbox=lon1,lat1,lon2,lat2
-void setSubsetBBox(Spine::HTTP::Request &dlReq,
-                   const vector<string> &latRange,
-                   const vector<string> &lonRange)
+// Set the bbox of the spatial subset ranges: the same area as bbox=lon1,lat1,lon2,lat2, or
+// the corners in the CRS of the subset-crs option, easting first
+void setSubsetBBox(Spine::HTTP::Request &dlReq, const SpatialSubset &spatial)
 {
-  if (latRange.empty() && lonRange.empty())
+  if (!spatial.given())
     return;
 
-  for (const auto &range : {latRange, lonRange})
+  if (spatial.geographic && spatial.projected)
+    throw Fmi::Exception(BCP, "Cannot specify subset axes of two coordinate systems");
+
+  for (const auto &range : {spatial.y, spatial.x})
     if (range.size() != 2 || range[0].empty() || range[1].empty())
-      throw Fmi::Exception(BCP, "Subset axes Lat and Lon must both be given as ranges low:high");
+      throw Fmi::Exception(BCP,
+                           spatial.projected
+                               ? "Subset axes E and N must both be given as ranges low:high"
+                               : "Subset axes Lat and Lon must both be given as ranges low:high");
 
   if (dlReq.getParameter("bbox"))
-    throw Fmi::Exception(BCP, "Cannot specify bbox and subset axes Lat and Lon simultaneously");
+    throw Fmi::Exception(BCP,
+                         spatial.projected
+                             ? "Cannot specify bbox and subset axes E and N simultaneously"
+                             : "Cannot specify bbox and subset axes Lat and Lon simultaneously");
 
-  dlReq.setParameter("bbox",
-                     lonRange[0] + "," + latRange[0] + "," + lonRange[1] + "," + latRange[1]);
+  dlReq.setParameter(
+      "bbox", spatial.x[0] + "," + spatial.y[0] + "," + spatial.x[1] + "," + spatial.y[1]);
 }
 
 // ----------------------------------------------------------------------
@@ -612,6 +637,26 @@ std::optional<string> newbaseProjection(const Fmi::ProjInfo &projInfo, const str
   return std::nullopt;
 }
 
+// An EPSG code for an EPSG URI or a safe CURIE ([EPSG:n]), other descriptions as such
+string plainCrs(const string &crs)
+{
+  string ret = crs;
+  if (ret.size() > 2 && ret.front() == '[' && ret.back() == ']')
+    ret = ret.substr(1, ret.size() - 2);
+
+  for (const string prefix : {"http://www.opengis.net/def/crs/EPSG/0/",
+                              "https://www.opengis.net/def/crs/EPSG/0/"})
+    if (ret.find(prefix) == 0)
+      return "EPSG:" + ret.substr(prefix.size());
+  return ret;
+}
+
+// http://www.opengis.net/def/crs/OGC/1.3/CRS84 and its variants
+bool isCRS84(const string &crs)
+{
+  return (crs.find("CRS84") != string::npos);
+}
+
 // ----------------------------------------------------------------------
 /*!
  * \brief Translate an OGC crs parameter to a download projection string
@@ -630,16 +675,11 @@ std::optional<string> newbaseProjection(const Fmi::ProjInfo &projInfo, const str
 
 string crsToProjection(const string &crs)
 {
-  // OGC CRS URIs
-  const string epsgPrefix = "http://www.opengis.net/def/crs/EPSG/0/";
-  if (crs.find(epsgPrefix) == 0)
-    return "epsg:" + crs.substr(epsgPrefix.size());
-
-  // http://www.opengis.net/def/crs/OGC/1.3/CRS84
-  if (crs.find("CRS84") != string::npos)
+  // OGC CRS URIs and CURIEs
+  if (isCRS84(crs))
     return "epsg:4326";
 
-  string lcrs = Fmi::ascii_tolower_copy(crs);
+  string lcrs = Fmi::ascii_tolower_copy(plainCrs(crs));
   if (lcrs.find("epsg:") == 0)
     return lcrs;
 
@@ -708,7 +748,8 @@ string crsToProjection(const string &crs)
 // ----------------------------------------------------------------------
 
 Spine::HTTP::Request translateRequest(const Spine::HTTP::Request &theRequest,
-                                             const string &collectionId)
+                                      const string &collectionId,
+                                      SpatialSubset &spatial)
 {
   Spine::HTTP::Request dlReq = theRequest;
 
@@ -746,7 +787,6 @@ Spine::HTTP::Request translateRequest(const Spine::HTTP::Request &theRequest,
   if (datetime)
   {
     parseDatetime(*datetime, dlReq);
-    dlReq.removeParameter("datetime");
   }
 
   // subset → level/starttime/endtime/bbox depending on axis
@@ -754,13 +794,14 @@ Spine::HTTP::Request translateRequest(const Spine::HTTP::Request &theRequest,
   const auto subsets = dlReq.getParameterList("subset");
   if (!subsets.empty())
   {
-    vector<string> latRange;
-    vector<string> lonRange;
     for (const auto &subset : subsets)
-      parseSubset(subset, dlReq, latRange, lonRange);
-    setSubsetBBox(dlReq, latRange, lonRange);
+      parseSubset(subset, dlReq, spatial);
+    setSubsetBBox(dlReq, spatial);
     dlReq.removeParameter("subset");
   }
+
+  if (datetime)
+    dlReq.removeParameter("datetime");
 
   // crs → projection
   auto crs = dlReq.getParameter("crs");
@@ -795,7 +836,7 @@ Spine::HTTP::Request translateRequest(const Spine::HTTP::Request &theRequest,
   }
 
   // bbox is the same format in both APIs: bbox=minlon,minlat,maxlon,maxlat
-  // No translation needed
+  // No translation needed, except for the bbox-crs and subset-crs options (see lonLatBBox)
 
   return dlReq;
 }
@@ -2018,12 +2059,7 @@ namespace
 // The OGR spatial reference of a crs parameter or a WKT, in longitude-latitude axis order
 std::unique_ptr<OGRSpatialReference> spatialReference(const string& desc)
 {
-  string d = desc;
-  const string epsgPrefix = "http://www.opengis.net/def/crs/EPSG/0/";
-  if (d.find(epsgPrefix) == 0)
-    d = "EPSG:" + d.substr(epsgPrefix.size());
-  else if (d.find("CRS84") != string::npos)
-    d = "EPSG:4326";
+  const string d = (isCRS84(desc) ? "EPSG:4326" : plainCrs(desc));
   auto srs = std::make_unique<OGRSpatialReference>();
   if (srs->SetFromUserInput(d.c_str(),
                             OGRSpatialReference::SET_FROM_USER_INPUT_LIMITATIONS_get()) !=
@@ -2230,6 +2266,236 @@ void rectangleEdgePoint(const Rectangle& r, int edge, double f, double& x, doubl
   }
 }
 
+// The extent of a rectangle of another CRS in longitude and latitude, west > east if it
+// crosses the antimeridian
+Rectangle geographicExtent(const Rectangle& r, const Transformation& toLonLat)
+{
+  Rectangle ret;
+  double previous = 0;
+  double first = 0;
+  bool empty = true;
+  const int n = 32;
+  for (int edge = 0; edge < 4; edge++)
+    for (int i = 0; i <= n; i++)
+    {
+      double x = 0;
+      double y = 0;
+      rectangleEdgePoint(r, edge, static_cast<double>(i) / n, x, y);
+      if (!toLonLat.apply(x, y))
+        throw Fmi::Exception(BCP, "The area cannot be expressed in longitude and latitude");
+
+      if (empty)
+      {
+        ret = Rectangle{x, y, x, y};
+        first = x;
+        empty = false;
+      }
+      else
+      {
+        // Continuous longitudes along the boundary
+        x += 360 * std::round((previous - x) / 360);
+        ret.x1 = std::min(ret.x1, x);
+        ret.y1 = std::min(ret.y1, y);
+        ret.x2 = std::max(ret.x2, x);
+        ret.y2 = std::max(ret.y2, y);
+      }
+      previous = x;
+    }
+
+  // The boundary goes around the globe if there is a pole inside it
+  if (std::abs(previous - first) > 180)
+  {
+    if (ret.y1 + ret.y2 > 0)
+      return Rectangle{-180, ret.y1, 180, 90};
+    return Rectangle{-180, -90, 180, ret.y2};
+  }
+
+  if (ret.x2 - ret.x1 >= 360)
+    return Rectangle{-180, ret.y1, 180, ret.y2};
+  const auto normalized = [](double lon) { return lon - 360 * std::floor((lon + 180) / 360); };
+  if (ret.x1 < -180 || ret.x2 > 180)
+  {
+    ret.x1 = normalized(ret.x1);
+    ret.x2 = normalized(ret.x2);
+  }
+  return ret;
+}
+
+// The extent of a rectangle of another CRS in the projected output CRS
+Rectangle projectedExtent(const Rectangle& r, const Transformation& toOutput)
+{
+  Rectangle ret;
+  ret.x1 = ret.y1 = std::numeric_limits<double>::max();
+  ret.x2 = ret.y2 = std::numeric_limits<double>::lowest();
+  const int n = 32;
+  for (int edge = 0; edge < 4; edge++)
+    for (int i = 0; i <= n; i++)
+    {
+      double x = 0;
+      double y = 0;
+      rectangleEdgePoint(r, edge, static_cast<double>(i) / n, x, y);
+      if (!toOutput.apply(x, y))
+        throw Fmi::Exception(BCP, "The area cannot be expressed in the output crs");
+      ret.x1 = std::min(ret.x1, x);
+      ret.y1 = std::min(ret.y1, y);
+      ret.x2 = std::max(ret.x2, x);
+      ret.y2 = std::max(ret.y2, y);
+    }
+  return ret;
+}
+
+// Whether the coordinates of the CRS are given latitude or northing first
+bool northingFirst(const OGRSpatialReference& srs)
+{
+  return (srs.EPSGTreatsAsLatLong() != 0 || srs.EPSGTreatsAsNorthingEasting() != 0);
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief Longitude-latitude corners of an area given in the CRS of bbox-crs or subset-crs
+ *
+ * The coordinates of a bbox are in the axis order of its CRS, those of the subset axes are
+ * already easting first. The data is cut to the rectangle between the corners in the output
+ * CRS, hence the corners are those of the rectangle in the output CRS containing the area.
+ */
+// ----------------------------------------------------------------------
+
+string lonLatBBox(const string& bbox,
+                  const string& crs,
+                  const SpatialSubset& spatial,
+                  const OGRSpatialReference& target)
+{
+  const auto source = spatialReference(crs);
+  if (spatial.given() && spatial.geographic != (source->IsGeographic() != 0))
+    throw Fmi::Exception(BCP,
+                         source->IsGeographic() != 0
+                             ? "The subset axes of a geographic subset-crs are Lat and Lon"
+                             : "The subset axes of a projected subset-crs are E and N");
+
+  vector<string> parts;
+  boost::split(parts, bbox, boost::is_any_of(","));
+  if (parts.size() != 4)
+    throw Fmi::Exception(BCP, "bbox must have four coordinates");
+  vector<double> v;
+  for (const auto& part : parts)
+    v.push_back(Fmi::stod(boost::trim_copy(part)));
+  if (!spatial.given() && northingFirst(*source))
+  {
+    std::swap(v[0], v[1]);
+    std::swap(v[2], v[3]);
+  }
+
+  Rectangle r{v[0], v[1], v[2], v[3]};
+  const auto lonlat = spatialReference("EPSG:4326");
+  const auto sourceToLonLat = transformation(*source, *lonlat);
+
+  if (source->IsGeographic() != 0)
+  {
+    // As a bbox in longitude and latitude
+    if (!sourceToLonLat.apply(r.x1, r.y1) || !sourceToLonLat.apply(r.x2, r.y2))
+      throw Fmi::Exception(BCP, "The area cannot be expressed in longitude and latitude");
+  }
+  else
+  {
+    if (r.x1 >= r.x2 || r.y1 >= r.y2)
+      throw Fmi::Exception(BCP, "The first corner of the area must be its lower left corner");
+
+    if (target.IsGeographic() != 0)
+      r = geographicExtent(r, sourceToLonLat);
+    else
+    {
+      if (source->IsSame(&target) == 0)
+        r = projectedExtent(r, transformation(*source, target));
+      const auto targetToLonLat = transformation(target, *lonlat);
+      if (!targetToLonLat.apply(r.x1, r.y1) || !targetToLonLat.apply(r.x2, r.y2))
+        throw Fmi::Exception(BCP, "The area cannot be expressed in longitude and latitude");
+    }
+  }
+  return fmt::format("{},{},{},{}", r.x1, r.y1, r.x2, r.y2);
+}
+
+// Rounded coordinate: the last digits differ between PROJ versions
+string headerCoordinate(double value, double precision)
+{
+  return fmt::format("{}", std::round(value * precision) / precision + 0.0);
+}
+
+// Set the Content-Crs and Content-Bbox headers from the output grid. A projected CRS without
+// an EPSG code has no URI to give in Content-Crs, and without the header the bbox would be
+// taken as longitudes and latitudes. Hence neither of them is set then.
+void setAreaHeaders(Spine::HTTP::Response& theResponse, const DataStreamer::GridCorners& corners)
+{
+  if (corners.wkt.empty())
+    return;
+
+  OGRSpatialReference srs;
+  if (srs.importFromWkt(corners.wkt.c_str()) != OGRERR_NONE)
+    return;
+
+  double x1 = corners.first.X();
+  double x2 = corners.last.X();
+  if (corners.stepX < 0)
+    std::swap(x1, x2);
+  double y1 = std::min(corners.first.Y(), corners.last.Y());
+  double y2 = std::max(corners.first.Y(), corners.last.Y());
+
+  if (srs.IsGeographic() != 0)
+  {
+    // The box goes eastwards from its west edge, west > east if it crosses the antimeridian
+    if (std::abs(x2 - x1) >= 360)
+    {
+      x1 = -180;
+      x2 = 180;
+    }
+    if (x1 > 180)
+      x1 -= 360;
+    if (x2 > 180)
+      x2 -= 360;
+    const double p = 1e7;
+    theResponse.setHeader("Content-Crs", "http://www.opengis.net/def/crs/OGC/1.3/CRS84");
+    theResponse.setHeader("Content-Bbox",
+                          headerCoordinate(x1, p) + "," + headerCoordinate(y1, p) + "," +
+                              headerCoordinate(x2, p) + "," + headerCoordinate(y2, p));
+    return;
+  }
+
+  srs.AutoIdentifyEPSG();
+  const char* authority = srs.GetAuthorityName(nullptr);
+  const char* code = srs.GetAuthorityCode(nullptr);
+  if (authority == nullptr || code == nullptr || !boost::iequals(authority, "EPSG"))
+    return;
+
+  // The axis order is that of the EPSG definition
+  OGRSpatialReference epsg;
+  if (epsg.importFromEPSG(Fmi::stoi(code)) != OGRERR_NONE)
+    return;
+  if (northingFirst(epsg))
+  {
+    std::swap(x1, y1);
+    std::swap(x2, y2);
+  }
+  const double p = 1e3;
+  theResponse.setHeader("Content-Crs",
+                        string("http://www.opengis.net/def/crs/EPSG/0/") + code);
+  theResponse.setHeader("Content-Bbox",
+                        headerCoordinate(x1, p) + "," + headerCoordinate(y1, p) + "," +
+                            headerCoordinate(x2, p) + "," + headerCoordinate(y2, p));
+}
+
+// The area and the times of the coverage, which the response headers must give
+void setExtentHeaders(Spine::HTTP::Response& theResponse, const DataStreamer& streamer)
+{
+  if (streamer.outputCorners())
+    setAreaHeaders(theResponse, *streamer.outputCorners());
+
+  const auto times = streamer.outputTimes();
+  if (times)
+    theResponse.setHeader("Content-Datetime",
+                          times->first == times->second
+                              ? isoTime(times->first)
+                              : isoTime(times->first) + "/" + isoTime(times->second));
+}
+
 // The outline of the rectangle in longitude and latitude
 Json::Value outlineRing(const Rectangle& r, const Transformation& inverse)
 {
@@ -2373,6 +2639,30 @@ bool isDataTime(const Json::Value& temporal, const Fmi::DateTime& t)
 }
 }  // namespace
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief The native grid of the data source of a coverage request
+ */
+// ----------------------------------------------------------------------
+
+Json::Value CoveragesHandler::sourceGrid(const std::string& collectionId,
+                                         const std::string& source) const
+{
+  if (source == "querydata")
+    return nativeGrid(extent(collectionId));
+
+  Json::Value ext;
+  if (itsGridEngine != nullptr && itsGridEngine->isEnabled())
+    ext = gridExtent(itsGridEngine->getEngineMetadata(collectionId.c_str()));
+
+  // The requested grid is not known if the producer has several
+  if (ext["x-smartmet-grids"].size() > 1)
+    throw Fmi::Exception(BCP,
+                         "The crs option is required with bbox-crs and subset-crs, the "
+                         "collection has several grids");
+  return nativeGrid(ext);
+}
+
 void CoveragesHandler::handleOutline(const Spine::HTTP::Request& theRequest,
                                      Spine::HTTP::Response& theResponse,
                                      const std::string& collectionId)
@@ -2396,7 +2686,10 @@ void CoveragesHandler::handleOutline(const Spine::HTTP::Request& theRequest,
     const auto forward = transformation(*lonlat, *target);
     const auto inverse = transformation(*target, *lonlat);
 
-    const auto bbox = Spine::optional_string(theRequest.getParameter("bbox"), "");
+    auto bbox = Spine::optional_string(theRequest.getParameter("bbox"), "");
+    const auto bboxCrs = Spine::optional_string(theRequest.getParameter("bbox-crs"), "");
+    if (!bbox.empty() && !bboxCrs.empty() && !isCRS84(bboxCrs))
+      bbox = lonLatBBox(bbox, bboxCrs, SpatialSubset(), *target);
     const auto r = outputRectangle(bbox, crs, ext, native, *target, forward);
 
     const auto scaleSize = Spine::optional_string(theRequest.getParameter("scale-size"), "");
@@ -2456,6 +2749,8 @@ void CoveragesHandler::handleOutline(const Spine::HTTP::Request& theRequest,
  *        Supported parameters:
  *          properties  → field/parameter selection
  *          bbox        → spatial subsetting (same format)
+ *          bbox-crs    → CRS of the bbox
+ *          subset-crs  → CRS of the spatial axes of the subset
  *          datetime    → temporal subsetting (ISO 8601 range)
  *          subset      → n-dimensional subsetting (axis ranges)
  *          scale-size  → grid resampling to target cell count
@@ -2473,7 +2768,8 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
   try
   {
     // Translate OGC parameters to download-equivalent request
-    auto dlReq = translateRequest(theRequest, collectionId);
+    SpatialSubset spatial;
+    auto dlReq = translateRequest(theRequest, collectionId, spatial);
 
     // Querydata is available only for the producers enabled in the configuration
     if (Spine::optional_string(dlReq.getParameter("source"), "querydata") == "querydata" &&
@@ -2490,9 +2786,34 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
         Spine::optional_string(dlReq.getParameter("source"), "querydata") == "querydata")
       removeDisabledParameters(dlReq, pos->second);
 
+    // Longitude-latitude corners for an area given in another CRS
+    bool projectedRectangle = false;
+    const auto bbox = dlReq.getParameter("bbox");
+    const auto areaCrs = Spine::optional_string(
+        theRequest.getParameter(spatial.given() ? "subset-crs" : "bbox-crs"), "");
+    if (bbox && spatial.projected && areaCrs.empty())
+      throw Fmi::Exception(BCP, "Subset axes E and N require the subset-crs option");
+    if (bbox && !areaCrs.empty() && !isCRS84(areaCrs))
+    {
+      const auto crs = (dlReq.getParameter("projection")
+                            ? Spine::optional_string(theRequest.getParameter("crs"), "")
+                            : string());
+      const auto native =
+          (crs.empty() ? sourceGrid(collectionId,
+                                    Spine::optional_string(dlReq.getParameter("source"), ""))
+                       : Json::Value());
+      const auto target = outputSpatialReference(crs, native);
+      dlReq.setParameter("bbox", lonLatBBox(*bbox, areaCrs, spatial, *target));
+      // An area in a geographic CRS remains a longitude-latitude box
+      projectedRectangle =
+          (target->IsGeographic() == 0 && spatialReference(areaCrs)->IsGeographic() == 0);
+    }
+
     // Fill ReqParams from the translated request
     ReqParams reqParams;
     const auto &producer = fillReqParams(dlReq, reqParams, *itsConfig, *itsQEngine, itsGridEngine);
+    reqParams.outputCornersNeeded = true;
+    reqParams.bboxIsProjectedRectangle = projectedRectangle;
 
     // The fields are optional: all the parameters of the querydata by default
     if (!dlReq.getParameter("param") && reqParams.dataSource == QueryData)
@@ -2550,7 +2871,7 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
 
     // Create and initialize the streamer
     string filename;
-    theResponse.setContent(createStreamer(dlReq,
+    const auto streamer = createStreamer(dlReq,
                                          *itsConfig,
                                          *itsQEngine,
                                          itsGridEngine,
@@ -2560,7 +2881,12 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
                                          query,
                                          startTime,
                                          endTime,
-                                         filename));
+                                         filename);
+
+    // The first grid has been loaded, the area and the times of the coverage are known
+    setExtentHeaders(theResponse, *streamer);
+
+    theResponse.setContent(streamer);
 
     theResponse.setStatus(Spine::HTTP::Status::ok);
 

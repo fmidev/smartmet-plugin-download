@@ -3,7 +3,7 @@
 Summary: SmartMet Download Plugin
 Name: %{SPECNAME}
 Version: 26.12.28
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-download
@@ -116,6 +116,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.download.json
 
 %changelog
+* Mon Dec 28 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.28-2.fmi
+- Coverages responses have the Content-Crs, Content-Bbox and Content-Datetime headers required by OGC API - Coverages
+- Added Coverages options bbox-crs and subset-crs, and the subset axes E and N for projected coordinates
+- Coverages crs option accepts https URIs and safe CURIEs such as [EPSG:3067]
+- Coverages requests with both datetime and subset axis time are refused with 400 Bad Request
+- Coverages conformance declares the published OGC API - Common Part 2 classes
+
 * Mon Dec 28 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.28-1.fmi
 - The NetCDF mutex is held during all calls to the library, which is not thread safe
 - A unique temporary file name is used for each GeoTIFF response

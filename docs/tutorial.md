@@ -100,7 +100,9 @@ OGC parameters into `ReqParams` directly. It copies the HTTP request and rewrite
 accepts both MIME types and short names, and defaults to NetCDF when absent. `datetime`
 is split into `starttime` and `endtime`, with a single instant also setting
 `timesteps=1`. `subset=axis(lo:hi)` becomes `minlevel`/`maxlevel` or
-`starttime`/`endtime` depending on the axis name. `crs` goes through `crsToProjection`,
+`starttime`/`endtime` depending on the axis name. A `bbox` or `subset` given in another
+CRS with `bbox-crs` or `subset-crs` is converted to longitude-latitude corners by
+`lonLatBBox`. `crs` goes through `crsToProjection`,
 which turns OGC CRS URIs and EPSG codes into `epsg:n`, treats CRS84 as EPSG:4326, and
 converts a GDAL description that matches a newbase projection into the equivalent
 newbase string so that output is identical to the legacy API. `scale-size`,

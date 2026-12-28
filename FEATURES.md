@@ -183,6 +183,8 @@ internal `ReqParams` so that:
 - **Properties** become the `param` list.
 - **Datetime** becomes `starttime`/`endtime`.
 - **Subset** becomes `bbox` / level selection.
+- **Bbox-crs / subset-crs** give the area in another CRS; it is converted
+  to longitude-latitude corners.
 - **Scale-size / scale-axes** become `gridsize` / `gridstep`.
 - **CRS** maps to the projection string.
 - **`f=...`** picks the output format (`grib2`, `netcdf`, ...).
@@ -192,6 +194,8 @@ internal `ReqParams` so that:
   querydata) or the geometries of the latest model run
   (`x-smartmet-grids`, grid data), and each collection has a schema of
   its own parameters.
+- **Response headers** — `Content-Crs`, `Content-Bbox` and
+  `Content-Datetime` tell the actual CRS, area and times of the coverage.
 - **Outline endpoint** — `/coverages/collections/{id}/outline` gives the
   area a coverage request would cover as a GeoJSON polygon in longitude
   and latitude, with the grid size, the numbers of times, parameters and

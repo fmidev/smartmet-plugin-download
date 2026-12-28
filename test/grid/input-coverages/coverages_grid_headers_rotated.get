@@ -1,0 +1,3 @@
+GET	/coverages/collections/HIRLAM/coverage?source=grid&properties=T-K:HIRLAM:5201:0:0:0&starttime=20130318T060000&timesteps=1&f=grib2 HTTP/1.0
+X-Test-Headers: Content-Type,Content-Crs,Content-Bbox,Content-Datetime
+

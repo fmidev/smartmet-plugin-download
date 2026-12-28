@@ -114,6 +114,24 @@ class DataStreamer : public Spine::HTTP::ContentStreamer
 
   std::string getChunk() override = 0;
 
+  // The corner cells of the output grid and the steps between its cells, in longitude and
+  // latitude or in the projected coordinates of the crs
+  struct GridCorners
+  {
+    NFmiPoint first;
+    NFmiPoint last;
+    double stepX = 0;
+    double stepY = 0;
+    std::string wkt;  // Empty for rotated latlon grids
+  };
+
+  // The output grid, known once the first grid has been loaded if
+  // ReqParams::outputCornersNeeded is set
+  const std::optional<GridCorners> &outputCorners() const { return itsOutputCorners; }
+
+  // The first and the last time of the output, none if the data has no times
+  std::optional<std::pair<Fmi::DateTime, Fmi::DateTime>> outputTimes() const;
+
   virtual void getDataChunk(Engine::Querydata::Q q,
                             const NFmiArea *area,
                             NFmiGrid *grid,
@@ -220,6 +238,10 @@ class DataStreamer : public Spine::HTTP::ContentStreamer
   Fmi::DateTime itsLastDataTime;
 
   std::string getWKT(OGRSpatialReference *geometrySRS) const;
+  std::string projectionWKT(int classId, bool projected, const NFmiArea *area);
+  GridCorners querydataCorners(const Engine::Querydata::Q &q,
+                               const NFmiArea *area,
+                               const NFmiGrid *grid);
   void extractSpheroidFromGeom(OGRSpatialReference *geometrySRS,
                                const std::string &areaWKT,
                                std::string &ellipsoid,
@@ -229,6 +251,7 @@ class DataStreamer : public Spine::HTTP::ContentStreamer
 
  private:
   bool resetDataSet();
+  GridCorners gridQueryCorners();
 
   void checkDataTimeStep(long timeStep = -1);
 
@@ -386,6 +409,8 @@ class DataStreamer : public Spine::HTTP::ContentStreamer
   Scaling itsValScaling;
 
   std::optional<BBoxCorners> itsRegBoundingBox;
+  std::optional<GridCorners> itsOutputCorners;
+  BBoxCorners itsGridQueryCorners;  // Corners of the grid query result in the crs of the grid
 
   bool itsLevelRng = false;
   bool itsHeightRng = false;

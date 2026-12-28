@@ -83,6 +83,7 @@ class CoveragesHandler
   };
 
   Json::Value extent(const std::string& collectionId) const;
+  Json::Value sourceGrid(const std::string& collectionId, const std::string& source) const;
   std::map<std::string, ParameterInfo> parameters(const std::string& collectionId) const;
 
   void handleCollection(const Spine::HTTP::Request &theRequest,

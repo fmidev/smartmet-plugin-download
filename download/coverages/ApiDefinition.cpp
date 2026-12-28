@@ -158,7 +158,7 @@ void add_components(OA::Document& doc, const Config& config, std::size_t maxEnum
                 "vertical axes pressure, height and level, either end of a time or vertical "
                 "range may be * (open). Lat and Lon must be given together, both as ranges with "
                 "numeric ends: one of them alone, a single value or * is refused with 400. They "
-                "select the same area as bbox.",
+                "select the same area as bbox. With a projected subset-crs the axes are E and N.",
                 stringSchema()));
   doc.addComponent("parameters",
                    "datetime",
@@ -175,6 +175,23 @@ void add_components(OA::Document& doc, const Config& config, std::size_t maxEnum
   doc.addComponent("parameters",
                    "bbox",
                    parameter("bbox", "query", "Bounding box minlon,minlat,maxlon,maxlat", bbox));
+  doc.addComponent(
+      "parameters",
+      "bbox-crs",
+      parameter("bbox-crs",
+                "query",
+                "CRS of the bbox as an EPSG code, an OGC CRS URI or a safe CURIE ([EPSG:3067]). "
+                "The coordinates are in the axis order of the CRS. The default is CRS84.",
+                stringSchema()));
+  doc.addComponent(
+      "parameters",
+      "subset-crs",
+      parameter("subset-crs",
+                "query",
+                "CRS of the spatial axes of subset as an EPSG code, an OGC CRS URI or a safe "
+                "CURIE ([EPSG:3067]). The axes are Lat and Lon for a geographic CRS and E and N "
+                "for a projected CRS. The default is CRS84.",
+                stringSchema()));
   doc.addComponent(
       "parameters",
       "crs",
@@ -235,6 +252,16 @@ void add_components(OA::Document& doc, const Config& config, std::size_t maxEnum
   }
   coverage["headers"]["Content-Disposition"]["description"] = "Suggested file name";
   coverage["headers"]["Content-Disposition"]["schema"] = stringSchema();
+  coverage["headers"]["Content-Crs"]["description"] =
+      "URI of the CRS of the coverage. Missing if the CRS has no EPSG code.";
+  coverage["headers"]["Content-Crs"]["schema"] = stringSchema();
+  coverage["headers"]["Content-Bbox"]["description"] =
+      "The lower left and the upper right corner of the coverage in the CRS of Content-Crs, in "
+      "the axis order of the CRS. Missing if Content-Crs is.";
+  coverage["headers"]["Content-Bbox"]["schema"] = stringSchema();
+  coverage["headers"]["Content-Datetime"]["description"] =
+      "The time of the coverage, or its first and last time separated by a slash";
+  coverage["headers"]["Content-Datetime"]["schema"] = stringSchema();
   doc.addComponent("responses", "Coverage", coverage);
 
   Json::Value error_header;
@@ -275,6 +302,8 @@ void add_coverage_operation(OA::Document& doc,
                            "subset",
                            "datetime",
                            "bbox",
+                           "bbox-crs",
+                           "subset-crs",
                            "crs",
                            "scale-size",
                            "scale-factor",
@@ -318,6 +347,9 @@ std::vector<std::string> conformanceClasses()
   std::vector<std::string> ret{
       "http://www.opengis.net/spec/ogcapi-common-1/1.0/conf/core",
       "http://www.opengis.net/spec/ogcapi-common-2/1.0/conf/collections",
+      // The published version of Common Part 2 has https in the identifiers
+      "https://www.opengis.net/spec/ogcapi-common-2/1.0/conf/collections",
+      "https://www.opengis.net/spec/ogcapi-common-2/1.0/conf/json",
       "http://www.opengis.net/spec/ogcapi-coverages-1/1.0/conf/core",
       "http://www.opengis.net/spec/ogcapi-coverages-1/1.0/conf/subsetting",
       "http://www.opengis.net/spec/ogcapi-coverages-1/1.0/conf/fieldselection",
@@ -382,7 +414,8 @@ Spine::OpenAPI::Document apiDefinition(const Config& config,
       op["x-fmi-extension"] = true;
       Json::Value params(Json::arrayValue);
       params.append(OA::ref("parameters", "collectionId"));
-      for (const char* name : {"bbox", "crs", "scale-size", "datetime", "properties", "x.levels"})
+      for (const char* name :
+           {"bbox", "bbox-crs", "crs", "scale-size", "datetime", "properties", "x.levels"})
         params.append(OA::ref("parameters", name));
       op["parameters"] = params;
       auto& ok = op["responses"]["200"];

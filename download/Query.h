@@ -251,6 +251,14 @@ struct ReqParams
   // Misc testing
   //
   unsigned int test = 0;
+  //
+  // Whether the corners of the output grid are collected, see DataStreamer::outputCorners().
+  //
+  bool outputCornersNeeded = false;
+
+  // The area is the rectangle between the corners of the bbox in the projected output CRS, not
+  // the rectangle containing the whole longitude-latitude box
+  bool bboxIsProjectedRectangle = false;
 
   ReqParams() = default;
 };

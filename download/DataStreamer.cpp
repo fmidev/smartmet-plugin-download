@@ -2243,7 +2243,12 @@ void DataStreamer::getBBox(const Engine::Querydata::Q& q,
       trX = (*itsRegBoundingBox).topRight.X();
       trY = (*itsRegBoundingBox).topRight.Y();
 
-      if (targetLLSRS)
+      if (targetLLSRS && itsReqParams.bboxIsProjectedRectangle)
+      {
+        if (!LL2Prct->Transform(1, &blX, &blY) || !LL2Prct->Transform(1, &trX, &trY))
+          throw Fmi::Exception(BCP, "Transform failed");
+      }
+      else if (targetLLSRS)
         transformBBox(LL2Prct, blX, blY, trX, trY);
     }
 
@@ -4733,6 +4738,9 @@ void DataStreamer::extractData(string& chunk)
                                "Extract data: internal: Query returned no data for producer '" +
                                    itsReqParams.producer + "'");
 
+        if (itsReqParams.outputCornersNeeded && !itsOutputCorners)
+          itsOutputCorners = querydataCorners(q, area, grid);
+
         getDataChunk(q, area, grid, level, mt, itsGridValues, chunk);
 
         // Move to next time instant
@@ -5825,12 +5833,23 @@ void DataStreamer::getGridBBoxFromUserBBox()
 
     OGRLinearRing ring;
     ring.assignSpatialReference(&llSRS);
-    ring.addPoint(xMin, yMin);
-    ring.addPoint(xMax, yMin);
-    ring.addPoint(xMax, yMax);
-    ring.addPoint(xMin, yMax);
-    ring.addPoint(xMin, yMin);
-    ring.segmentize(0.5);  // densify edges so the projected envelope captures curvature
+
+    // The projected envelope of the corners is the area itself if it was given as a projected
+    // rectangle, otherwise it must contain the edges of the longitude-latitude box
+    if (itsReqParams.bboxIsProjectedRectangle)
+    {
+      ring.addPoint(xMin, yMin);
+      ring.addPoint(xMax, yMax);
+    }
+    else
+    {
+      ring.addPoint(xMin, yMin);
+      ring.addPoint(xMax, yMin);
+      ring.addPoint(xMax, yMax);
+      ring.addPoint(xMin, yMax);
+      ring.addPoint(xMin, yMin);
+      ring.segmentize(0.5);  // densify edges so the projected envelope captures curvature
+    }
 
     OGRSpatialReference toSRS;
     if (toSRS.SetFromUserInput(itsReqParams.projection.c_str(),
@@ -6166,6 +6185,8 @@ void DataStreamer::getGridQueryBBox(const QueryServer::Query& gridQuery)
     regLLToGridCrs(2, x, y);
   }
 
+  itsGridQueryCorners = BBoxCorners(NFmiPoint(x[0], y[0]), NFmiPoint(x[1], y[1]));
+
   // The y -axis direction of the grid is the direction of the returned rows
 
   bool iNegative = ((itsGridOrigo == kTopRight) || (itsGridOrigo == kBottomRight));
@@ -6398,6 +6419,174 @@ size_t DataStreamer::bufferIndex() const
 
 // ----------------------------------------------------------------------
 /*!
+ * \brief Projection WKT of the output grid of querydata
+ *
+ * When reprojecting via an EPSG code or datum shift the resource manager holds the actual
+ * target spatial reference (e.g. EPSG:3067), so prefer it. Genuine newbase YKJ output
+ * (projection=ykj, no target SRS) falls back to the hardcoded EPSG:2393. Latlon output is
+ * georeferenced in degrees, but the newbase latlon area describes itself as a projected
+ * equirectangular CRS in metres; use geographic WGS84 (EPSG:4326) instead so that the degree
+ * coordinates are interpreted correctly.
+ */
+// ----------------------------------------------------------------------
+
+string DataStreamer::projectionWKT(int classId, bool projected, const NFmiArea* area)
+{
+  OGRSpatialReference* geometrySRS = itsResources.getGeometrySRS();
+
+  if (geometrySRS)
+    return getWKT(geometrySRS);
+  if (classId == kNFmiYKJArea)
+    return getWKT(Fmi::SpatialReference(2393).get());
+  if (!projected)
+    return getWKT(Fmi::SpatialReference(4326).get());
+  return area->WKT();
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The corner cells and the steps of the output grid of querydata
+ */
+// ----------------------------------------------------------------------
+
+DataStreamer::GridCorners DataStreamer::querydataCorners(const Engine::Querydata::Q& q,
+                                                         const NFmiArea* area,
+                                                         const NFmiGrid* grid)
+{
+  try
+  {
+    if (!grid)
+      grid = &q->grid();
+
+    int classId =
+        (itsReqParams.areaClassId != A_Native) ? (int)itsReqParams.areaClassId : area->ClassId();
+    bool projected = (classId != kNFmiLatLonArea);
+    bool datumShift = (itsReqParams.datumShift != Datum::DatumShift::None);
+
+    size_t x0 = (itsCropping.cropped ? itsCropping.bottomLeftX : 0);
+    size_t y0 = (itsCropping.cropped ? itsCropping.bottomLeftY : 0);
+    size_t xN = (itsCropping.cropped ? (x0 + itsCropping.gridSizeX) : itsReqGridSizeX);
+    size_t yN = (itsCropping.cropped ? (y0 + itsCropping.gridSizeY) : itsReqGridSizeY);
+    size_t xStep = (itsReqParams.gridStepXY ? (*(itsReqParams.gridStepXY))[0].first : 1);
+    size_t yStep = (itsReqParams.gridStepXY ? (*(itsReqParams.gridStepXY))[0].second : 1);
+
+    auto cornerXY = [&](size_t x, size_t y) -> NFmiPoint
+    {
+      if (projected)
+        return datumShift ? itsTargetWorldXYs(x, y) : grid->GridToWorldXY(x, y);
+      return datumShift ? NFmiPoint(itsTargetLatLons.x(x, y), itsTargetLatLons.y(x, y))
+                        : grid->GridToLatLon(x, y);
+    };
+
+    GridCorners corners;
+    corners.first = cornerXY(x0, y0);
+    corners.last = cornerXY(xN - 1, yN - 1);
+
+    corners.stepX =
+        xStep *
+        ((itsNX > 1) ? ((corners.last.X() - corners.first.X()) / (xN - x0 - 1)) : 0.0);
+    corners.stepY =
+        yStep *
+        ((itsNY > 1) ? ((corners.last.Y() - corners.first.Y()) / (yN - y0 - 1)) : 0.0);
+
+    // The last cell taken with stepping
+
+    if (xStep > 1)
+      corners.last.X(corners.first.X() + (itsNX - 1) * corners.stepX);
+    if (yStep > 1)
+      corners.last.Y(corners.first.Y() + (itsNY - 1) * corners.stepY);
+
+    if (classId != kNFmiRotatedLatLonArea)
+      corners.wkt = projectionWKT(classId, projected, area);
+
+    return corners;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The corner cells and the steps of the output grid of a grid query
+ */
+// ----------------------------------------------------------------------
+
+DataStreamer::GridCorners DataStreamer::gridQueryCorners()
+{
+  try
+  {
+    size_t xStep = (itsReqParams.gridStepXY ? (*(itsReqParams.gridStepXY))[0].first : 1);
+    size_t yStep = (itsReqParams.gridStepXY ? (*(itsReqParams.gridStepXY))[0].second : 1);
+
+    GridCorners corners;
+    corners.first = itsGridQueryCorners.bottomLeft;
+    corners.last = itsGridQueryCorners.topRight;
+
+    // The longitudes of a grid crossing the 180th meridian must increase continuously
+
+    if ((itsGridMetaData.projType == T::GridProjectionValue::LatLon) &&
+        (corners.last.X() < corners.first.X()))
+      corners.last.X(corners.last.X() + 360);
+
+    if (itsReqGridSizeX > 1)
+      corners.stepX = xStep * (corners.last.X() - corners.first.X()) / (itsReqGridSizeX - 1);
+    if (itsReqGridSizeY > 1)
+      corners.stepY = yStep * (corners.last.Y() - corners.first.Y()) / (itsReqGridSizeY - 1);
+
+    if (xStep > 1)
+      corners.last.X(corners.first.X() + (itsNX - 1) * corners.stepX);
+    if (yStep > 1)
+      corners.last.Y(corners.first.Y() + (itsNY - 1) * corners.stepY);
+
+    auto* geometrySRS = itsResources.getGeometrySRS();
+    if (geometrySRS && (itsGridMetaData.projType != T::GridProjectionValue::RotatedLatLon))
+      corners.wkt = getWKT(geometrySRS);
+
+    return corners;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The first and the last time of the output
+ */
+// ----------------------------------------------------------------------
+
+std::optional<std::pair<Fmi::DateTime, Fmi::DateTime>> DataStreamer::outputTimes() const
+{
+  std::optional<std::pair<Fmi::DateTime, Fmi::DateTime>> ret;
+
+  for (const auto& time : itsDataTimes)
+  {
+    if (time.is_not_a_date_time())
+      continue;
+
+    const auto t = time.utc_time();
+
+    // Times outside the data are skipped, see skipToFirstDataTime()
+
+    if ((!itsFirstDataTime.is_not_a_date_time()) && (t < itsFirstDataTime))
+      continue;
+    if ((!itsLastDataTime.is_not_a_date_time()) && (t > itsLastDataTime))
+      continue;
+
+    if (!ret)
+      ret = std::make_pair(t, t);
+    else
+      ret->second = t;
+  }
+
+  return ret;
+}
+
+// ----------------------------------------------------------------------
+/*!
  * \brief Extract grid data
  *
  */
@@ -6459,6 +6648,9 @@ void DataStreamer::extractGridData(string& chunk)
       //
       // Note: With netcdf output the data is taken (and buffered) from the 'itsGridValues' member
       // instead of 'chunk' by the upper level (i.e. the format specific getChunk() method).
+
+      if (itsReqParams.outputCornersNeeded && !itsOutputCorners)
+        itsOutputCorners = gridQueryCorners();
 
       NFmiMetTime mt(itsTimeIterator->utc_time());
 
