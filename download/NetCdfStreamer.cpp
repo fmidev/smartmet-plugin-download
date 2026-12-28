@@ -2857,7 +2857,11 @@ void NetCdfStreamer::storeParamValues()
     int levelIndex = itsLevelIndex;
 
     if (gridContent)
+    {
+      // The dimensions are searched from the file
+      Spine::WriteLock lock(myFileOpenMutex);
       getParamDimensions(ensembleDim, levelDim, levelIndex);
+    }
 
     const bool hasLevelDim = !levelDim.isNull();
     std::size_t nX = (long)itsNX;
