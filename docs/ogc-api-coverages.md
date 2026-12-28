@@ -90,9 +90,11 @@ download-equivalent parameters and delegates to the shared streamer factory.
 | `datetime` | `starttime`/`endtime` | Temporal subsetting (ISO 8601 instant or interval) |
 | `subset` | `level`/`minlevel`/`maxlevel`/`starttime`/`endtime` | N-dimensional subsetting by named axis |
 | `subset-crs` | `bbox` | CRS of the spatial axes of `subset` |
-| `scale-size` | `gridsize` | Resample to a target grid size |
-| `scale-axes` | `gridresolution` | Per-axis grid resolution in kilometers |
-| `scale-factor` | `gridstep` | Uniform downsampling (every Nth cell) |
+| `width`, `height` | `gridsize` | Number of cells along an axis |
+| `resolution` | `gridsize`, `bbox`, `timestep` | Cell size in the units of the output CRS, time step |
+| `scale-size` | `gridsize` | Older name: resample to a target grid size |
+| `scale-axes` | `gridresolution` | Older name: per-axis grid resolution in kilometers |
+| `scale-factor` | `gridstep` | Older name: uniform downsampling (every Nth cell) |
 | `crs` | `projection` | Output coordinate reference system |
 | `f` | `format` | Output format (MIME type or short name) |
 
@@ -192,10 +194,52 @@ and `Lon` for a geographic CRS and `E` and `N` for a projected one.
 
 If the output is in another CRS, the area is the smallest rectangle in the output
 CRS containing the given one. With `source=grid` the `crs` option is required if the
-collection has several grids. The options are ignored if there is no `bbox` or
-spatial subset axis. The outline endpoint accepts `bbox-crs` too.
+collection has several grids and the `properties` do not tell which one is requested.
+The options are ignored if there is no `bbox` or spatial subset axis. The outline endpoint accepts `bbox-crs` too.
 
-### Scaling (`scale-size`, `scale-axes`, `scale-factor`)
+### Scaling (`resolution`, `width`, `height`)
+
+```
+width=300&height=400                      output grid of 300 x 400 cells
+width=300                                 300 cells from west to east, native resolution
+                                          from south to north
+resolution=Lon(0.1),Lat(0.05)             cell size in degrees, geographic output CRS
+resolution=E(1000),N(1000)                cell size in metres, projected output CRS
+resolution=time(PT3H)                     every third hour
+resolution=Lat(0.1),time(PT3H)&width=300  the options can be combined for different axes
+resolution=                               native resolution
+```
+
+The spatial resolution is in the units of the output CRS, unlike in `scale-axes`, and the
+axis names are those of the output CRS: `Lon` and `Lat`, or `E` and `N`. The cells have
+exactly the given size. If the area is not a multiple of it, the coverage starts from the
+lower left corner and ends at the last cell inside the area; `Content-Bbox` tells the
+result.
+
+An axis which is not scaled keeps its native resolution. If the output is not in the native
+CRS, that is an estimate based on the cell size in kilometres.
+
+The time resolution is an ISO 8601 duration of full minutes. Years and months are not
+accepted since their length varies. The time steps are counted from midnight, so that
+`PT3H` gives the times 00, 03, 06 and so on. They cover the times of the data unless
+`datetime` or the subset axis `time` limits them.
+
+The following answer 400 Bad Request:
+
+- an unknown axis, an axis of another CRS or the same axis twice
+- `width` with the resolution of `Lon` or `E`, `height` with that of `Lat` or `N`
+- a resolution which is not positive, or less than two cells along an axis
+- the resolution of `time` with a single time, or with `timestep` or `timesteps`
+- any of these options with the older `scale-size`, `scale-axes` or `scale-factor`, or with
+  `gridsize`, `gridresolution` or `gridstep`
+
+If a grid data collection has several grids, the grid is recognized from the names of the
+`properties`.
+
+### Older scaling options (`scale-size`, `scale-axes`, `scale-factor`)
+
+These options of the older drafts of the standard remain available, but new clients should
+use the ones above.
 
 ```
 scale-size=Lon(300),Lat(400)       output grid of 300 x 400 cells
@@ -282,8 +326,8 @@ The collection listing (`/coverages/collections`) gives the same descriptions.
 
 `/coverages/collections/{collectionId}/outline` tells what a coverage request
 would cover before it is made, for clients choosing an area. It takes the
-`bbox`, `crs`, `scale-size`, `datetime`, `properties` and `levels` options of
-the coverage request and returns a GeoJSON Feature:
+`bbox`, `bbox-crs`, `crs`, `resolution`, `width`, `height`, `scale-size`, `datetime`,
+`properties` and `levels` options of the coverage request and returns a GeoJSON Feature:
 
 - the geometry: the polygon in longitude and latitude the output grid covers.
   As in the coverage request, the bbox gives the longitude and latitude of the
@@ -291,7 +335,7 @@ the coverage request and returns a GeoJSON Feature:
   them in the output CRS; without a bbox the area is the native grid
 - `bbox`: that rectangle in the output CRS
 - `grid`: the width and the height of the output grid, `estimated` when they
-  are computed from the native resolution rather than given by `scale-size`
+  are computed from the native resolution rather than given by the scaling options
 - `times`, `parameters`, `levels`, `values` and `bytes` (as 32 bit floats)
 
 ## Schema endpoint

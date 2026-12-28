@@ -1,0 +1,2 @@
+GET	/coverages/collections/pal_skandinavia_dl/outline?bbox=22,60,26,62&crs=EPSG:4326&resolution=Lon(0.3),Lat(0.3) HTTP/1.0
+

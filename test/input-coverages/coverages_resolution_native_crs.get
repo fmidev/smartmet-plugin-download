@@ -1,0 +1,3 @@
+GET	/coverages/collections/pal_skandinavia_dl/coverage?properties=4&f=geotiff&datetime=2013-09-17T10:00:00Z&bbox=250000,6650000,450000,6850000&bbox-crs=EPSG:3067&resolution=E(10000),N(10000) HTTP/1.0
+X-Test-Headers: Content-Type,Content-Crs,Content-Bbox,Content-Datetime
+

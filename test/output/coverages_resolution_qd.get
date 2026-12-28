@@ -1,0 +1,58 @@
+Status: 200
+Content-Type: application/x-fmi-querydata
+Content-Crs: http://www.opengis.net/def/crs/OGC/1.3/CRS84
+Content-Bbox: 22,60,26,62
+Content-Datetime: 2013-09-17T10:00:00Z
+
+@$°£QINFO@$°£ VER 7
+21 NFmiQueryInfo
+0 0 0 0 
+0
+0
+34 NFmiParamDescriptor
+0 0 0 0 
+1
+4
+9 Lämpötila
+-1e+09 1e+09 1 32700 32700 4 %.1f
+2001
+6 Meteor
+1 1 1 1 1 0 0 0 
+0
+1 
+4 0 0 0
+0 NFmiLocationBag
+0 NFmiArea
+41 NFmiGrid
+10 NFmiLatLonArea
+0 0
+1 1
+22 60
+26 62
+0 0
+0 0
+0.25 -0.5
+1
+33
+9 5
+6
+0
+0
+1
+5000
+4 None
+0
+0
+1 NFmiTimeDescriptor
+1
+2013 9 17 10 0 0
+2013 9 20 1 13 0
+2013 9 20 1 13 0
+0 0 0 0 0 0 0
+0 0 0 1 0 0 0
+1 
+6
+1
+180
+CkA4OdA5‘WAÕ}[ArnA® qA»ªlAŠİmA²ñrAUİ^AŠ÷SA™¾SAµæOAafA'ÄwAå3AJÂ‚AJÚ‚A¾·gAò—_A(BdA¤erA€@zA/ŸxAâ¹tAÓzkAãoAázwA{
+wAÄ¶€AQ¹{AµˆtA½|hAƒgAÄRmA³µlA»=AÖØyA7sAhAol`Ašk\AVªfA~fAº¥eA

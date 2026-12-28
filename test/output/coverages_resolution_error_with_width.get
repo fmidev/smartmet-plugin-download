@@ -1,0 +1,11 @@
+Status: 400
+Content-Type: application/problem+json
+Content-Crs: (none)
+Content-Bbox: (none)
+Content-Datetime: (none)
+
+{
+  "detail" : "Cannot specify width and the resolution of the same axis",
+  "status" : 400,
+  "title" : "Bad Request"
+}

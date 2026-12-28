@@ -1,0 +1,2 @@
+GET	/coverages/collections/pal_skandinavia_dl/outline?width=9&height=5&datetime=2013-09-17T10:00:00Z/2013-09-17T17:00:00Z&resolution=time(PT3H) HTTP/1.0
+

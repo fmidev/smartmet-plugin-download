@@ -1,0 +1,3 @@
+GET	/coverages/collections/PAL_SKANDINAVIA/coverage?source=grid&properties=T-K:PAL_SKANDINAVIA:5900:0:0:0&origintime=20080805T050000&starttime=data&f=geotiff&timesteps=1&bbox=250000,6650000,450000,6850000&bbox-crs=EPSG:3067&crs=EPSG:3067&resolution=E(10000) HTTP/1.0
+X-Test-Headers: Content-Type,Content-Crs,Content-Bbox,Content-Datetime
+

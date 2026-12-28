@@ -185,6 +185,8 @@ internal `ReqParams` so that:
 - **Subset** becomes `bbox` / level selection.
 - **Bbox-crs / subset-crs** give the area in another CRS; it is converted
   to longitude-latitude corners.
+- **Resolution / width / height** become `gridsize`, and `bbox` cut to a
+  multiple of the resolution; the resolution of time becomes `timestep`.
 - **Scale-size / scale-axes** become `gridsize` / `gridstep`.
 - **CRS** maps to the projection string.
 - **`f=...`** picks the output format (`grib2`, `netcdf`, ...).

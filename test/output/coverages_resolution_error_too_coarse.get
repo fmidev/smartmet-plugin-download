@@ -1,0 +1,11 @@
+Status: 400
+Content-Type: application/problem+json
+Content-Crs: (none)
+Content-Bbox: (none)
+Content-Datetime: (none)
+
+{
+  "detail" : "The resolution is too coarse for the area, at least 2x2 cells are required",
+  "status" : 400,
+  "title" : "Bad Request"
+}

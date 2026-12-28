@@ -107,6 +107,8 @@ which turns OGC CRS URIs and EPSG codes into `epsg:n`, treats CRS84 as EPSG:4326
 converts a GDAL description that matches a newbase projection into the equivalent
 newbase string so that output is identical to the legacy API. `scale-size`,
 `scale-factor` and `scale-axes` become `gridsize`, `gridstep` and `gridresolution`.
+The newer `resolution`, `width` and `height` are parsed by `parseScaling`; `scaledGrid`
+calculates the grid size, and for `resolution` the exact area, in the output CRS.
 Anything the OGC vocabulary lacks, such as `source`, `origintime` or `packing`, passes
 through unchanged.
 

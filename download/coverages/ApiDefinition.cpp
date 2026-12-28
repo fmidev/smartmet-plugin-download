@@ -196,21 +196,55 @@ void add_components(OA::Document& doc, const Config& config, std::size_t maxEnum
       "parameters",
       "crs",
       parameter("crs", "query", "Output CRS as an EPSG code or an OGC CRS URI", stringSchema()));
+  doc.addComponent(
+      "parameters",
+      "resolution",
+      parameter("resolution",
+                "query",
+                "Resolution per axis: Lon and Lat in degrees for a geographic output CRS, E and N "
+                "in the units of a projected output CRS, and time as an ISO 8601 duration, e.g. "
+                "Lon(0.1),Lat(0.1),time(PT3H). An empty value is the native resolution.",
+                stringSchema()));
+  Json::Value cells;
+  cells["type"] = "integer";
+  cells["minimum"] = 2;
   doc.addComponent("parameters",
-                   "scale-size",
-                   parameter("scale-size",
+                   "width",
+                   parameter("width",
                              "query",
-                             "Output grid size per axis, e.g. Lon(400),Lat(300)",
-                             stringSchema()));
+                             "Number of cells along the longitude or easting axis. The other axis "
+                             "keeps its native resolution unless it is scaled too.",
+                             cells));
   doc.addComponent("parameters",
-                   "scale-factor",
-                   parameter("scale-factor", "query", "Downsampling factor of the grid", number));
-  doc.addComponent("parameters",
-                   "scale-axes",
-                   parameter("scale-axes",
+                   "height",
+                   parameter("height",
                              "query",
-                             "Downsampling factor per axis, e.g. Lon(2),Lat(2)",
-                             stringSchema()));
+                             "Number of cells along the latitude or northing axis. The other axis "
+                             "keeps its native resolution unless it is scaled too.",
+                             cells));
+
+  // The options of the older drafts of the standard
+  auto scale_size = parameter("scale-size",
+                              "query",
+                              "Output grid size per axis, e.g. Lon(400),Lat(300). Replaced by width "
+                              "and height, cannot be used with them or resolution.",
+                              stringSchema());
+  scale_size["deprecated"] = true;
+  doc.addComponent("parameters", "scale-size", scale_size);
+  auto scale_factor = parameter("scale-factor",
+                                "query",
+                                "Take every Nth cell of the grid. Cannot be used with resolution, "
+                                "width and height.",
+                                number);
+  scale_factor["deprecated"] = true;
+  doc.addComponent("parameters", "scale-factor", scale_factor);
+  auto scale_axes = parameter("scale-axes",
+                              "query",
+                              "Resolution per axis in kilometres, e.g. Lon(2),Lat(2). Replaced by "
+                              "resolution, cannot be used with it or width and height.",
+                              stringSchema());
+  scale_axes["deprecated"] = true;
+  doc.addComponent("parameters", "scale-axes", scale_axes);
   for (const auto& e : extensions)
     doc.addComponent("parameters",
                      std::string("x.") + e.name,
@@ -305,6 +339,9 @@ void add_coverage_operation(OA::Document& doc,
                            "bbox-crs",
                            "subset-crs",
                            "crs",
+                           "resolution",
+                           "width",
+                           "height",
                            "scale-size",
                            "scale-factor",
                            "scale-axes"})
@@ -407,15 +444,16 @@ Spine::OpenAPI::Document apiDefinition(const Config& config,
       op["summary"] = "The area and the size of a coverage";
       op["description"] =
           "The polygon (longitude and latitude) the coverage of the same bbox, crs and "
-          "scale-size options would cover, the rectangle in the output crs, the grid size and "
-          "the number of values. Sizes not given by scale-size are estimated from the native "
+          "scaling options would cover, the rectangle in the output crs, the grid size and "
+          "the number of values. Sizes not given by the options are estimated from the native "
           "resolution. A SmartMet extension for clients choosing an area.";
       op["operationId"] = "getOutline";
       op["x-fmi-extension"] = true;
       Json::Value params(Json::arrayValue);
       params.append(OA::ref("parameters", "collectionId"));
       for (const char* name :
-           {"bbox", "bbox-crs", "crs", "scale-size", "datetime", "properties", "x.levels"})
+           {"bbox", "bbox-crs", "crs", "resolution", "width", "height", "scale-size", "datetime",
+            "properties", "x.levels"})
         params.append(OA::ref("parameters", name));
       op["parameters"] = params;
       auto& ok = op["responses"]["200"];

@@ -1,0 +1,3 @@
+GET	/coverages/collections/bering/coverage?f=geotiff&timesteps=1&crs=EPSG:4326&resolution=Lon(1),Lat(1) HTTP/1.0
+X-Test-Headers: Content-Type,Content-Crs,Content-Bbox,Content-Datetime
+

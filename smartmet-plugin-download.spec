@@ -122,6 +122,7 @@ rm -rf $RPM_BUILD_ROOT
 - Coverages crs option accepts https URIs and safe CURIEs such as [EPSG:3067]
 - Coverages requests with both datetime and subset axis time are refused with 400 Bad Request
 - Coverages conformance declares the published OGC API - Common Part 2 classes
+- Added Coverages scaling options resolution, width and height, the older scale-size, scale-axes and scale-factor remain available
 
 * Mon Dec 28 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.28-1.fmi
 - The NetCDF mutex is held during all calls to the library, which is not thread safe

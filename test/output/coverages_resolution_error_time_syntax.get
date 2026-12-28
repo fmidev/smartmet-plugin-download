@@ -1,0 +1,11 @@
+Status: 400
+Content-Type: application/problem+json
+Content-Crs: (none)
+Content-Bbox: (none)
+Content-Datetime: (none)
+
+{
+  "detail" : "The time resolution must be a positive ISO 8601 duration of full minutes, for example PT3H or P1D",
+  "status" : 400,
+  "title" : "Bad Request"
+}

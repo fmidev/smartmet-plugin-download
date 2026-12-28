@@ -2414,6 +2414,326 @@ string lonLatBBox(const string& bbox,
   return fmt::format("{},{},{},{}", r.x1, r.y1, r.x2, r.y2);
 }
 
+// ----------------------------------------------------------------------
+/*!
+ * \brief The options resolution, width and height of OGC API - Coverages
+ *
+ * They replace the options scale-size, scale-factor and scale-axes of the older drafts.
+ */
+// ----------------------------------------------------------------------
+
+struct Scaling
+{
+  std::optional<int> width;
+  std::optional<int> height;
+  std::optional<double> xResolution;  // In the units of the output CRS
+  std::optional<double> yResolution;
+  std::optional<long> minutes;  // Time resolution
+  string geographicAxis;        // An axis name valid only for a geographic output CRS
+  string projectedAxis;         // An axis name valid only for a projected output CRS
+
+  bool spatial() const { return width || height || xResolution || yResolution; }
+};
+
+// The number of cells along an axis
+int parseCellCount(const string& name, const string& value)
+{
+  const string v = boost::trim_copy(value);
+  const bool digits = (!v.empty() && v.find_first_not_of("0123456789") == string::npos);
+  const long count = (digits && v.size() < 10 ? std::stol(v) : 0);
+  if (count < 2)
+    throw Fmi::Exception(BCP, "Option " + name + " must be an integer of at least 2")
+        .addParameter("Value", value);
+  return static_cast<int>(count);
+}
+
+// The minutes of an ISO 8601 duration
+long parseTimeResolution(const string& value)
+{
+  const string v = boost::trim_copy_if(value, boost::is_any_of("\" "));
+
+  // The length of years and months varies
+  const auto date = v.substr(0, v.find('T'));
+  const bool calendar = (date.find_first_of("YM") != string::npos);
+
+  if (!calendar && !v.empty() && v[0] == 'P')
+  {
+    const auto duration = Fmi::TimeParser::try_parse_iso_duration(v);
+    if (!duration.is_not_a_date_time())
+    {
+      const auto seconds = duration.total_seconds();
+      if (seconds > 0 && seconds % 60 == 0)
+        return seconds / 60;
+    }
+  }
+  throw Fmi::Exception(BCP,
+                       "The time resolution must be a positive ISO 8601 duration of full minutes, "
+                       "for example PT3H or P1D")
+      .addParameter("Value", value);
+}
+
+double parseSpatialResolution(const string& axis, const string& value)
+{
+  double ret = 0;
+  try
+  {
+    ret = Fmi::stod(value);
+  }
+  catch (...)
+  {
+    ret = 0;
+  }
+  if (!std::isfinite(ret) || ret <= 0)
+    throw Fmi::Exception(BCP, "The resolution of axis " + axis + " must be a positive number")
+        .addParameter("Value", value);
+  return ret;
+}
+
+// Parse one axis of the resolution option: name(value), an empty value is the native resolution
+void parseResolutionAxis(const string& definition, std::set<string>& axes, Scaling& scaling)
+{
+  const auto open = definition.find('(');
+  if (open == string::npos || definition.back() != ')')
+    throw Fmi::Exception(BCP, "Invalid resolution syntax, expected axis(value): " + definition);
+
+  const string name = boost::trim_copy(definition.substr(0, open));
+  const string axis = Fmi::ascii_tolower_copy(name);
+  const string value = boost::trim_copy(definition.substr(open + 1, definition.size() - open - 2));
+
+  const bool isX = (axis == "lon" || axis == "long" || axis == "e" || axis == "x");
+  const bool isY = (axis == "lat" || axis == "n" || axis == "y");
+  if (!isX && !isY && axis != "time")
+    throw Fmi::Exception(BCP, "Unsupported resolution axis: " + name);
+
+  if (!axes.insert(isX ? "x" : (isY ? "y" : "time")).second)
+    throw Fmi::Exception(BCP, "Resolution axis given more than once: " + name);
+
+  if (axis == "lon" || axis == "long" || axis == "lat")
+    scaling.geographicAxis = name;
+  else if (axis == "e" || axis == "n")
+    scaling.projectedAxis = name;
+
+  if (value.empty())
+    return;
+  if (isX)
+    scaling.xResolution = parseSpatialResolution(name, value);
+  else if (isY)
+    scaling.yResolution = parseSpatialResolution(name, value);
+  else
+    scaling.minutes = parseTimeResolution(value);
+}
+
+// The older names of the options cannot be mixed with the current ones
+void checkScalingNames(const Spine::HTTP::Request& req, const Scaling& scaling)
+{
+  string given;
+  for (const char* name : {"resolution", "width", "height"})
+    if (given.empty() && !req.getParameterList(name).empty())
+      given = name;
+  if (given.empty())
+    return;
+
+  for (const char* name :
+       {"scale-size", "scale-factor", "scale-axes", "gridsize", "gridresolution", "gridstep"})
+    if (!req.getParameterList(name).empty())
+      throw Fmi::Exception(
+          BCP, fmt::format("Cannot specify {} and {} simultaneously", given, name));
+
+  if (scaling.minutes)
+    for (const char* name : {"timestep", "timesteps"})
+      if (req.getParameter(name))
+        throw Fmi::Exception(
+            BCP, fmt::format("Cannot specify resolution of time and {} simultaneously", name));
+}
+
+Scaling parseScaling(const Spine::HTTP::Request& req)
+{
+  Scaling scaling;
+  std::set<string> axes;
+  for (const auto& resolution : req.getParameterList("resolution"))
+  {
+    // Empty: the native resolution of all the axes
+    if (boost::trim_copy(resolution).empty())
+      continue;
+    vector<string> definitions;
+    boost::split(definitions, resolution, boost::is_any_of(","));
+    for (const auto& definition : definitions)
+      parseResolutionAxis(boost::trim_copy(definition), axes, scaling);
+  }
+
+  const auto width = req.getParameter("width");
+  const auto height = req.getParameter("height");
+  if (width)
+    scaling.width = parseCellCount("width", *width);
+  if (height)
+    scaling.height = parseCellCount("height", *height);
+
+  if (width && axes.count("x") > 0)
+    throw Fmi::Exception(BCP, "Cannot specify width and the resolution of the same axis");
+  if (height && axes.count("y") > 0)
+    throw Fmi::Exception(BCP, "Cannot specify height and the resolution of the same axis");
+
+  checkScalingNames(req, scaling);
+  return scaling;
+}
+
+// The axis names must be those of the output CRS
+void checkResolutionAxes(const Scaling& scaling, const OGRSpatialReference& target)
+{
+  const bool geographic = (target.IsGeographic() != 0);
+  const auto& wrong = (geographic ? scaling.projectedAxis : scaling.geographicAxis);
+  if (!wrong.empty())
+    throw Fmi::Exception(BCP,
+                         fmt::format("Resolution axis {} is not an axis of the output CRS, its axes "
+                                     "are {}",
+                                     wrong,
+                                     geographic ? "Lat and Lon" : "E and N"));
+}
+
+// The rectangle of the native grid in its own CRS
+Rectangle nativeRectangle(const Json::Value& native)
+{
+  if (!native["corners"].isObject() || !native["wkt"].isString())
+    throw Fmi::Exception(BCP, "The native grid of the collection is not known");
+  const auto srs = spatialReference(native["wkt"].asString());
+  const auto lonlat = spatialReference("EPSG:4326");
+  auto r = cornerRectangle(native["corners"], transformation(*lonlat, *srs));
+  // A global longitude-latitude grid has its corners at 0 and 359.9 (= -0.1) degrees
+  if (srs->IsGeographic() != 0 && r.x2 <= r.x1)
+    r.x2 += 360;
+  if (r.y1 > r.y2)
+    std::swap(r.y1, r.y2);
+  return r;
+}
+
+// The rectangle of the coverage in the output CRS before scaling
+Rectangle coverageRectangle(const string& bbox,
+                            bool bboxIsRectangle,
+                            bool nativeCrs,
+                            const Json::Value& native,
+                            const OGRSpatialReference& target)
+{
+  const auto lonlat = spatialReference("EPSG:4326");
+  const bool regular = (target.IsGeographic() != 0 && target.IsDerivedGeographic() == 0);
+
+  if (bbox.empty())
+  {
+    const auto r = nativeRectangle(native);
+    if (nativeCrs)
+      return r;
+    const auto srs = spatialReference(native["wkt"].asString());
+    if (target.IsGeographic() == 0)
+      return projectedExtent(r, transformation(*srs, target));
+    auto ret = geographicExtent(r, transformation(*srs, target));
+    if (ret.x2 <= ret.x1)
+      ret.x2 += 360;
+    return ret;
+  }
+
+  const auto forward = transformation(*lonlat, target);
+  auto r = bboxRectangle(bbox, forward);
+  if (regular && r.x2 <= r.x1)
+    r.x2 += 360;
+  if (regular || bboxIsRectangle)
+    return r;
+
+  // The rectangle containing the longitude-latitude box
+  const auto corners = bboxRectangle(bbox, transformation(*lonlat, *lonlat));
+  Json::Value box(Json::arrayValue);
+  for (double v : {corners.x1, corners.y1, corners.x2, corners.y2})
+    box.append(v);
+  return boxRectangle(box, forward);
+}
+
+// The native cell size in the units of the output CRS, exact if the output CRS is the native one
+std::pair<double, double> nativeCellSize(const Json::Value& native,
+                                         const OGRSpatialReference& target)
+{
+  const auto r = nativeRectangle(native);
+  const auto srs = spatialReference(native["wkt"].asString());
+  double dx = (r.x2 - r.x1) / std::max(1, native["width"].asInt() - 1);
+  double dy = (r.y2 - r.y1) / std::max(1, native["height"].asInt() - 1);
+
+  // Metres, 111.32 km for a degree
+  const auto unit = [](const OGRSpatialReference& s)
+  { return (s.IsGeographic() != 0 ? 111320.0 : s.GetLinearUnits()); };
+  const double factor = unit(*srs) / unit(target);
+  return {dx * factor, dy * factor};
+}
+
+// The cells of an axis: given, by the given resolution, or by the native resolution. The end of
+// the axis is moved to the last cell to get exactly the given resolution.
+int scaledCells(const std::optional<int>& cells,
+                const std::optional<double>& resolution,
+                double nativeResolution,
+                double start,
+                double& end)
+{
+  if (cells)
+    return *cells;
+
+  // The tolerance is for rounding errors in the coordinates of the area
+  const double tolerance = 1e-6;
+  const double n = (resolution ? std::floor((end - start) / *resolution + tolerance)
+                               : std::round((end - start) / nativeResolution)) +
+                   1;
+  if (!(n >= 2))
+    throw Fmi::Exception(BCP, "The resolution is too coarse for the area, at least 2x2 cells "
+                              "are required");
+  if (n > std::numeric_limits<int>::max())
+    throw Fmi::Exception(BCP, "The resolution is too fine for the area");
+  if (resolution)
+    end = start + (n - 1) * *resolution;
+  return static_cast<int>(n);
+}
+
+struct ScaledGrid
+{
+  Rectangle area;
+  int width = 0;
+  int height = 0;
+};
+
+ScaledGrid scaledGrid(const Scaling& scaling,
+                      const Rectangle& area,
+                      const Json::Value& native,
+                      const OGRSpatialReference& target)
+{
+  ScaledGrid grid;
+  grid.area = area;
+
+  // The native resolution is needed only for an axis which is not scaled
+  std::pair<double, double> cell{0, 0};
+  if (!(scaling.width || scaling.xResolution) || !(scaling.height || scaling.yResolution))
+    cell = nativeCellSize(native, target);
+
+  grid.width =
+      scaledCells(scaling.width, scaling.xResolution, cell.first, area.x1, grid.area.x2);
+  grid.height =
+      scaledCells(scaling.height, scaling.yResolution, cell.second, area.y1, grid.area.y2);
+  return grid;
+}
+
+// The options of the time resolution. The times start from the first time of the data
+// unless a start is given.
+void setTimeResolution(Spine::HTTP::Request& dlReq, long minutes, const Json::Value& temporal)
+{
+  const auto start = dlReq.getParameter("starttime");
+  const auto end = dlReq.getParameter("endtime");
+  if (dlReq.getParameter("timesteps") || (start && end && *start == *end))
+    throw Fmi::Exception(BCP, "Cannot specify the resolution of time for a single time");
+
+  const auto& interval = temporal["interval"][0];
+  if (interval.isArray() && interval.size() == 2)
+  {
+    if (!start)
+      dlReq.setParameter("starttime", interval[0].asString());
+    if (!end)
+      dlReq.setParameter("endtime", interval[1].asString());
+  }
+  dlReq.setParameter("timestep", Fmi::to_string(minutes));
+}
+
 // Rounded coordinate: the last digits differ between PROJ versions
 string headerCoordinate(double value, double precision)
 {
@@ -2569,7 +2889,8 @@ Json::Value outputGridSize(const string& scaleSize,
 std::optional<std::size_t> intervalTimes(const Json::Value& temporal,
                                          const string& datetime,
                                          std::size_t slash,
-                                         long step)
+                                         long step,
+                                         bool aligned = false)
 {
   try
   {
@@ -2584,7 +2905,14 @@ std::optional<std::size_t> intervalTimes(const Json::Value& temporal,
         std::max(Fmi::TimeParser::parse(t1), Fmi::TimeParser::parse(interval[0].asString()));
     const auto end =
         std::min(Fmi::TimeParser::parse(t2), Fmi::TimeParser::parse(interval[1].asString()));
-    const long minutes = (end - start).total_seconds() / 60;
+    // A requested time step runs from midnight, the times of the data from the first one
+    long minutes = (end - start).total_seconds() / 60;
+    if (aligned && 1440 % step == 0)
+    {
+      const long past = (start.time_of_day().total_seconds() / 60) % step;
+      if (past > 0)
+        minutes -= step - past;
+    }
     return (minutes < 0 ? 0 : static_cast<std::size_t>(minutes / step) + 1);
   }
   catch (...)
@@ -2595,9 +2923,19 @@ std::optional<std::size_t> intervalTimes(const Json::Value& temporal,
 
 // The number of times the datetime option selects. The count of the whole data stays as
 // an upper limit if it cannot be calculated.
-std::size_t timeCount(const Json::Value& temporal, const string& datetime)
+std::size_t timeCount(const Json::Value& temporal,
+                      const string& datetime,
+                      const std::optional<long>& resolution)
 {
   const std::size_t all = temporal["grid"]["cellsCount"].asUInt64();
+  if (resolution)
+  {
+    const string times = (datetime.empty() ? "../.." : datetime);
+    const auto pos = times.find('/');
+    if (pos == string::npos)
+      throw Fmi::Exception(BCP, "Cannot specify the resolution of time for a single time");
+    return intervalTimes(temporal, times, pos, *resolution, true).value_or(all);
+  }
   if (datetime.empty())
     return all;
   const auto slash = datetime.find('/');
@@ -2646,21 +2984,49 @@ bool isDataTime(const Json::Value& temporal, const Fmi::DateTime& t)
 // ----------------------------------------------------------------------
 
 Json::Value CoveragesHandler::sourceGrid(const std::string& collectionId,
-                                         const std::string& source) const
+                                         const std::string& source,
+                                         const std::string& params) const
+{
+  const auto ext = sourceExtent(collectionId, source);
+  const auto& grids = ext["x-smartmet-grids"];
+  if (grids.size() <= 1)
+    return nativeGrid(ext);
+
+  // The geometry is the third part of the name of a grid parameter
+  std::set<string> geometries;
+  vector<string> names;
+  boost::split(names, params, boost::is_any_of(","));
+  for (const auto& name : names)
+  {
+    vector<string> parts;
+    boost::split(parts, name, boost::is_any_of(":"));
+    geometries.insert(parts.size() > 2 ? parts[2] : "");
+  }
+  if (geometries.size() == 1)
+    for (const auto& grid : grids)
+      if (grid["geometry"].asString() == *geometries.begin())
+        return grid;
+
+  throw Fmi::Exception(BCP,
+                       "The collection has several grids, the requested one cannot be determined "
+                       "from the properties. Specify the crs option, and both width and height if "
+                       "the grid is scaled");
+}
+
+// ----------------------------------------------------------------------
+/*!
+ * \brief The extent of the data source of a coverage request
+ */
+// ----------------------------------------------------------------------
+
+Json::Value CoveragesHandler::sourceExtent(const std::string& collectionId,
+                                           const std::string& source) const
 {
   if (source == "querydata")
-    return nativeGrid(extent(collectionId));
-
-  Json::Value ext;
+    return extent(collectionId);
   if (itsGridEngine != nullptr && itsGridEngine->isEnabled())
-    ext = gridExtent(itsGridEngine->getEngineMetadata(collectionId.c_str()));
-
-  // The requested grid is not known if the producer has several
-  if (ext["x-smartmet-grids"].size() > 1)
-    throw Fmi::Exception(BCP,
-                         "The crs option is required with bbox-crs and subset-crs, the "
-                         "collection has several grids");
-  return nativeGrid(ext);
+    return gridExtent(itsGridEngine->getEngineMetadata(collectionId.c_str()));
+  return {};
 }
 
 void CoveragesHandler::handleOutline(const Spine::HTTP::Request& theRequest,
@@ -2687,17 +3053,35 @@ void CoveragesHandler::handleOutline(const Spine::HTTP::Request& theRequest,
     const auto inverse = transformation(*target, *lonlat);
 
     auto bbox = Spine::optional_string(theRequest.getParameter("bbox"), "");
+    bool bboxIsRectangle = false;
     const auto bboxCrs = Spine::optional_string(theRequest.getParameter("bbox-crs"), "");
     if (!bbox.empty() && !bboxCrs.empty() && !isCRS84(bboxCrs))
+    {
       bbox = lonLatBBox(bbox, bboxCrs, SpatialSubset(), *target);
-    const auto r = outputRectangle(bbox, crs, ext, native, *target, forward);
+      bboxIsRectangle =
+          (target->IsGeographic() == 0 && spatialReference(bboxCrs)->IsGeographic() == 0);
+    }
+    auto r = outputRectangle(bbox, crs, ext, native, *target, forward);
 
     const auto scaleSize = Spine::optional_string(theRequest.getParameter("scale-size"), "");
-    const auto grid = outputGridSize(scaleSize, crs.empty() && bbox.empty(), native, *target, r);
+    auto grid = outputGridSize(scaleSize, crs.empty() && bbox.empty(), native, *target, r);
+
+    const auto scaling = parseScaling(theRequest);
+    checkResolutionAxes(scaling, *target);
+    if (scaling.spatial())
+    {
+      const auto area = coverageRectangle(bbox, bboxIsRectangle, crs.empty(), native, *target);
+      const auto scaled = scaledGrid(scaling, area, native, *target);
+      if (scaling.xResolution || scaling.yResolution)
+        r = scaled.area;
+      grid["width"] = scaled.width;
+      grid["height"] = scaled.height;
+      grid["estimated"] = false;
+    }
 
     // The number of times, parameters and levels
     const auto datetime = Spine::optional_string(theRequest.getParameter("datetime"), "");
-    const std::size_t times = timeCount(ext["temporal"], datetime);
+    const std::size_t times = timeCount(ext["temporal"], datetime, scaling.minutes);
     const auto properties = Spine::optional_string(theRequest.getParameter("properties"), "");
     const std::size_t params =
         (properties.empty() ? parameters(collectionId).size() : countItems(properties));
@@ -2753,6 +3137,8 @@ void CoveragesHandler::handleOutline(const Spine::HTTP::Request& theRequest,
  *          subset-crs  → CRS of the spatial axes of the subset
  *          datetime    → temporal subsetting (ISO 8601 range)
  *          subset      → n-dimensional subsetting (axis ranges)
+ *          width, height → the number of cells
+ *          resolution  → cell size in the units of the output CRS, time step
  *          scale-size  → grid resampling to target cell count
  *          scale-factor → grid stepping (uniform downsampling)
  *          scale-axes  → per-axis resolution
@@ -2793,20 +3179,71 @@ void CoveragesHandler::handleCoverage(const Spine::HTTP::Request &theRequest,
         theRequest.getParameter(spatial.given() ? "subset-crs" : "bbox-crs"), "");
     if (bbox && spatial.projected && areaCrs.empty())
       throw Fmi::Exception(BCP, "Subset axes E and N require the subset-crs option");
+    const auto source = Spine::optional_string(dlReq.getParameter("source"), "");
+    const auto params = Spine::optional_string(dlReq.getParameter("param"), "");
+    const auto crs = (dlReq.getParameter("projection")
+                          ? Spine::optional_string(theRequest.getParameter("crs"), "")
+                          : string());
     if (bbox && !areaCrs.empty() && !isCRS84(areaCrs))
     {
-      const auto crs = (dlReq.getParameter("projection")
-                            ? Spine::optional_string(theRequest.getParameter("crs"), "")
-                            : string());
       const auto native =
-          (crs.empty() ? sourceGrid(collectionId,
-                                    Spine::optional_string(dlReq.getParameter("source"), ""))
-                       : Json::Value());
+          (crs.empty() ? sourceGrid(collectionId, source, params) : Json::Value());
       const auto target = outputSpatialReference(crs, native);
       dlReq.setParameter("bbox", lonLatBBox(*bbox, areaCrs, spatial, *target));
       // An area in a geographic CRS remains a longitude-latitude box
       projectedRectangle =
           (target->IsGeographic() == 0 && spatialReference(areaCrs)->IsGeographic() == 0);
+    }
+
+    // Options disabled for the producer are ignored by their download names
+    auto scaling = parseScaling(theRequest);
+    if (pos != producers.end() && source == "querydata")
+    {
+      const auto& names = pos->second.disabledReqParams;
+      const auto disabled = [&names](const char* name) { return names.count(name) > 0; };
+      if (disabled("gridsize"))
+        scaling.width = scaling.height = std::nullopt;
+      if (disabled("gridresolution"))
+        scaling.xResolution = scaling.yResolution = std::nullopt;
+      if (disabled("timestep"))
+        scaling.minutes = std::nullopt;
+    }
+
+    if (scaling.minutes)
+      setTimeResolution(dlReq, *scaling.minutes, sourceExtent(collectionId, source)["temporal"]);
+
+    if (scaling.width && scaling.height)
+      dlReq.setParameter("gridsize", fmt::format("{},{}", *scaling.width, *scaling.height));
+    else if (scaling.spatial() || !scaling.geographicAxis.empty() || !scaling.projectedAxis.empty())
+    {
+      if (scaling.spatial() && dlReq.getParameter("gridcenter"))
+        throw Fmi::Exception(BCP, "Both width and height are required with gridcenter");
+
+      const auto native = sourceGrid(collectionId, source, params);
+      const auto target = outputSpatialReference(crs, native);
+      checkResolutionAxes(scaling, *target);
+      if (scaling.spatial())
+      {
+        const auto area =
+            coverageRectangle(Spine::optional_string(dlReq.getParameter("bbox"), ""),
+                              projectedRectangle,
+                              crs.empty(),
+                              native,
+                              *target);
+        const auto grid = scaledGrid(scaling, area, native, *target);
+        dlReq.setParameter("gridsize", fmt::format("{},{}", grid.width, grid.height));
+
+        // The area from the first cell to the last one
+        if (scaling.xResolution || scaling.yResolution)
+        {
+          auto r = grid.area;
+          const auto toLonLat = transformation(*target, *spatialReference("EPSG:4326"));
+          if (!toLonLat.apply(r.x1, r.y1) || !toLonLat.apply(r.x2, r.y2))
+            throw Fmi::Exception(BCP, "The area cannot be expressed in longitude and latitude");
+          dlReq.setParameter("bbox", fmt::format("{},{},{},{}", r.x1, r.y1, r.x2, r.y2));
+          projectedRectangle = (target->IsGeographic() == 0);
+        }
+      }
     }
 
     // Fill ReqParams from the translated request

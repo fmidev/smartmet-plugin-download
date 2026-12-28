@@ -1,0 +1,11 @@
+Status: 400
+Content-Type: application/problem+json
+Content-Crs: (none)
+Content-Bbox: (none)
+Content-Datetime: (none)
+
+{
+  "detail" : "Too much data requested (80000600001 values, max 1073741824); adjust area/grid and/or number of parameters, levels and times",
+  "status" : 400,
+  "title" : "Bad Request"
+}
