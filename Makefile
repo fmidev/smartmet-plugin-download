@@ -38,7 +38,6 @@ LIBS += $(PREFIX_LDFLAGS) \
 	-lboost_iostreams \
 	-lbz2 -lz \
 	$(ECCODES_LIBS) \
-	-ljasper \
 	-lnetcdf_c++4
 
 # What to install

@@ -39,12 +39,10 @@ BuildRequires: smartmet-engine-geonames-devel >= 26.12.3-2
 BuildRequires: smartmet-engine-grid-devel >= 26.12.12
 BuildRequires: netcdf-cxx4-devel
 BuildRequires: bzip2-devel
-BuildRequires: jasper-devel
 Requires: gdal312-libs
 Requires: eccodes >= 2.48.0
 Requires: jsoncpp >= 1.8.4
 Requires: libconfig17 >= 1.7.3
-Requires: jasper-libs
 Requires: smartmet-library-macgyver >= 26.12.3
 Requires: smartmet-library-timeseries >= 26.12.3
 Requires: smartmet-library-spine >= 26.12.3

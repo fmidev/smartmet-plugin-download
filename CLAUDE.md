@@ -111,4 +111,4 @@ Engines loaded at runtime (unresolved `SmartMet::Engine::` symbols resolved by s
 - `grid` — grid data content/query server access
 - `geonames` — geographic name resolution
 
-External libraries: eccodes, libnetcdf_c++4, GDAL/OGR, Boost (thread, iostreams), libconfig++, jasper
+External libraries: eccodes, libnetcdf_c++4, GDAL/OGR, Boost (thread, iostreams), libconfig++
